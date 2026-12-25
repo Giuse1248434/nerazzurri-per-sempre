@@ -118,130 +118,76 @@ function renderScorers(){const el=document.getElementById("scorersList"),a=npsSt
 document.getElementById("addScorer").onclick=()=>{const player=document.getElementById("scorerPlayer").value.trim(),goals=Number(document.getElementById("scorerGoals").value),assists=Number(document.getElementById("scorerAssists").value||0);if(!player||!Number.isInteger(goals)||goals<0||!Number.isInteger(assists)||assists<0){alert("Inserisci un nome e statistiche valide.");return}const a=npsStore.get("scorers"),i=a.findIndex(x=>x.player.toLowerCase()===player.toLowerCase());if(i>=0)a[i]={player,goals,assists};else a.push({player,goals,assists});npsStore.set("scorers",a);document.getElementById("scorerPlayer").value="";document.getElementById("scorerGoals").value="";document.getElementById("scorerAssists").value="";renderScorers()};
 function loadFormation(){const f=npsStore.get("formation")[0];if(!f)return;document.getElementById("formationName").value=f.name||"";document.getElementById("formationModule").value=f.module||"3-5-2";document.querySelectorAll("[data-player]").forEach(el=>el.value=f.players[Number(el.dataset.player)]||"")}
 document.getElementById("saveFormation").onclick=()=>{const name=document.getElementById("formationName").value.trim(),module=document.getElementById("formationModule").value,players=Array.from(document.querySelectorAll("[data-player]")).map(el=>el.value.trim());if(!name){alert("Inserisci un nome per la formazione.");return}npsStore.set("formation",[{name,module,players}]);alert("Formazione salvata!");};
-async function fetchFotmobJson(url){
- const encoded=encodeURIComponent(url);
- const attempts=[
-  ["FotMob diretto",url],
-  ["AllOrigins","https://api.allorigins.win/raw?url="+encoded],
-  ["CorsProxy","https://corsproxy.io/?url="+encoded],
-  ["CodeTabs","https://api.codetabs.com/v1/proxy?quest="+encoded]
- ];
- let errors=[];
- for(const [label,target] of attempts){
-  try{
-   const res=await fetch(target,{headers:{"Accept":"application/json"}});
-   if(!res.ok)throw new Error("HTTP "+res.status);
-   const body=await res.text();
-   if(/^\s*<!doctype html/i.test(body)||/^\s*<html/i.test(body))throw new Error("Il proxy ha restituito una pagina HTML");
-   const data=JSON.parse(body);
-   if(!data||typeof data!=="object")throw new Error("Risposta JSON non valida");
-   return data;
-  }catch(e){errors.push(label+": "+(e.message||"errore di rete"));}
- }
- throw new Error("Servizio statistiche non raggiungibile. "+errors.join(" · "));
+const SPORTScore_LEAGUE="serie-a";
+function sportNorm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function sportNum(v){
+ if(typeof v==="number"&&Number.isFinite(v))return v;
+ if(typeof v==="string"){const m=v.replace(/,/g,".").match(/-?\d+(?:\.\d+)?/);if(m)return Number(m[0]);}
+ return null;
 }
-async function searchFotmobPlayer(name){
- const url="https://apigw.fotmob.com/searchapi/suggest?term="+encodeURIComponent(name)+"&lang=en";
- const data=await fetchFotmobJson(url);
- const found=[];
- const add=(id,playerName,team,isCoach=false)=>{
-  if(id!==undefined&&id!==null&&String(playerName||"").trim()&&!isCoach){
-   const key=String(id);
-   if(!found.some(p=>String(p.id)===key))found.push({id:key,name:String(playerName).trim(),teamName:team||""});
-  }
- };
- const groups=Array.isArray(data?.squadMemberSuggest)?data.squadMemberSuggest:[];
- groups.forEach(group=>{
-  (Array.isArray(group?.options)?group.options:[]).forEach(opt=>{
-   const p=opt?.payload||{};
-   let playerName=p.name||p.localizedName||opt.name||"";
-   let id=p.id??opt.id;
-   if((!playerName||id===undefined)&&typeof opt.text==="string"){
-    const parts=opt.text.split("|");
-    playerName=playerName||parts[0];
-    id=id??parts[1];
-   }
-   add(id,playerName,p.teamName||p.info||opt.info,p.isCoach);
-  });
- });
- function scan(v){
-  if(!v)return;
-  if(Array.isArray(v)){v.forEach(scan);return;}
-  if(typeof v!=="object")return;
-  if(v.payload&&typeof v.payload==="object"){
-   const p=v.payload;
-   add(p.id,p.name||p.localizedName,p.teamName||p.info,p.isCoach);
-  }
-  if(v.id!==undefined&&(v.name||v.localizedName)&&
-    (v.type==="player"||v.type==="squadMember"||v.type==="playerSuggest"||v.type==="player_suggest")){
-   add(v.id,v.name||v.localizedName,v.teamName||v.info,v.isCoach);
-  }
-  if(typeof v.text==="string"&&v.text.includes("|")){
-   const parts=v.text.split("|");
-   if(parts.length>=2)add(parts[1],parts[0],v.info,v.isCoach);
-  }
-  Object.values(v).forEach(scan);
- }
- scan(data);
- const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
- const wanted=norm(name);
- const exact=found.find(p=>norm(p.name)===wanted);
- const partial=found.find(p=>norm(p.name).includes(wanted)||wanted.includes(norm(p.name)));
- const p=exact||partial||found[0];
- if(!p)throw new Error("FotMob non ha restituito risultati giocatore per questo nome");
- return {id:p.id,name:p.name,team:p.teamName||""};
-}
-function extractPlayerStats(profile){
- const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
- const wanted={Presenze:["appearances","apps","matchesplayed","played"],Gol:["goals","scored"],Assist:["assists"],Minuti:["minutes","minsplayed"]};
- const found={};
+function sportRows(data,kind){
+ const rows=[],seen=new Set(),statKeys=kind==="goals"?["goals","goal","totalgoals","goalscored","value","total"]:["assists","assist","totalassists","value","total"];
  function walk(v){
-  if(v==null)return;
-  if(typeof v==="string"){
-   const t=v.trim();
-   if((t.startsWith("[")&&t.endsWith("]"))||(t.startsWith("{")&&t.endsWith("}"))){try{walk(JSON.parse(t));}catch{}}
-   return;
-  }
+  if(!v)return;
   if(Array.isArray(v)){v.forEach(walk);return;}
   if(typeof v!=="object")return;
-  const label=norm(v.title||v.name||v.key||v.statName||v.localizedTitle||v.label||"");
-  let value=v.value??v.displayValue??v.statValue??v.total;
-  if(value&&typeof value==="object")value=value.value??value.displayValue??value.fallback;
-  for(const [out,keys] of Object.entries(wanted)){
-   if(found[out]===undefined&&keys.some(k=>label===k||label.includes(k))&&value!==undefined&&value!==null)found[out]=String(value);
-   if(found[out]===undefined){
-    const direct=Object.keys(v).find(key=>keys.includes(norm(key))&&v[key]!==null&&typeof v[key]!=="object");
-    if(direct)found[out]=String(v[direct]);
-   }
+  const playerObj=v.player||v.athlete||v.squadMember||v.participant||{};
+  const name=v.playerName||v.name||v.localizedName||playerObj.name||playerObj.localizedName||"";
+  let raw=null;
+  for(const key of statKeys){if(v[key]!==undefined&&v[key]!==null){raw=v[key];break;}}
+  if(raw&&typeof raw==="object")raw=raw.value??raw.total??raw.displayValue;
+  const value=sportNum(raw);
+  if(name&&value!==null){
+   const id=String(v.playerId||playerObj.id||name);
+   if(!seen.has(id)){seen.add(id);rows.push({name:String(name),value});}
   }
   Object.values(v).forEach(walk);
  }
- walk(profile.statSeasons||profile.stat_seasons||profile);
- return Object.fromEntries(Object.keys(wanted).map(k=>[k,found[k]??"N/D"]));
+ walk(data);
+ return rows;
 }
-async function loadPlayer(inputId,statsId){
+async function sportScoreList(kind){
+ const url="https://sportscore.com/api/widget/topscorers/?sport=football&slug="+SPORTScore_LEAGUE+"&limit=50&stat="+kind;
+ const response=await fetch(url,{headers:{"Accept":"application/json"}});
+ if(!response.ok)throw new Error("SportScore HTTP "+response.status);
+ const data=await response.json();
+ const rows=sportRows(data,kind);
+ if(!rows.length)throw new Error("SportScore non ha restituito la classifica "+(kind==="goals"?"marcatori":"assist"));
+ return rows;
+}
+function sportFind(rows,name){
+ const wanted=sportNorm(name);
+ return rows.find(p=>sportNorm(p.name)===wanted)||rows.find(p=>sportNorm(p.name).includes(wanted)||wanted.includes(sportNorm(p.name)));
+}
+async function loadSportPlayer(inputId,statsId,all){
  const name=$(inputId).value.trim();
  if(!name)throw new Error("Scrivi il nome del giocatore");
- const suggestion=await searchFotmobPlayer(name);
- const url="https://www.fotmob.com/api/data/playerData?id="+encodeURIComponent(suggestion.id);
- const profile=await fetchFotmobJson(url);
- const stats=extractPlayerStats(profile);
- const team=profile.primaryTeam?.teamName||profile.primaryTeam?.name||suggestion.team||"Squadra non indicata";
- const position=profile.position?.label||profile.position||profile.role||"Ruolo non indicato";
- $(statsId).innerHTML='<div class="data-row"><span><b>'+String(profile.name||suggestion.name).replace(/[&<>"]/g,"")+'</b><br><small>'+String(team).replace(/[&<>"]/g,"")+' · '+String(position).replace(/[&<>"]/g,"")+'</small></span><b>Profilo trovato</b></div>'+Object.entries(stats).map(([k,v])=>'<div class="data-row"><span>'+k+'</span><b>'+String(v).replace(/[&<>"]/g,"")+'</b></div>').join("");
- return {name:profile.name||suggestion.name,stats};
+ const goals=sportFind(all.goals,name),assists=sportFind(all.assists,name);
+ const actualName=goals?.name||assists?.name||name;
+ const stats={Gol:goals?goals.value:"Fuori dalla top 50",Assist:assists?assists.value:"Fuori dalla top 50"};
+ $(statsId).innerHTML='<div class="data-row"><span><b>'+actualName.replace(/[&<>"]/g,"")+'</b><br><small>Serie A · classifica attuale</small></span><b>Ricerca completata</b></div>'+Object.entries(stats).map(([k,v])=>'<div class="data-row"><span>'+k+'</span><b>'+String(v).replace(/[&<>"]/g,"")+'</b></div>').join("");
+ return {name:actualName,stats};
+}
+if($("compareStatus")&&!document.getElementById("sportScoreCredit")){
+ $("compareStatus").insertAdjacentHTML("afterend",'<p id="sportScoreCredit" class="small">Dati delle classifiche di Serie A · <a href="https://sportscore.com/" target="_blank" rel="noopener">Powered by SportScore</a></p>');
 }
 $("comparePlayers").onclick=async()=>{
  const button=$("comparePlayers"),status=$("compareStatus"),out=$("compareResults");
  button.disabled=true;button.textContent="Ricerca in corso…";out.innerHTML="";
  $("compareStatsA").innerHTML="";$("compareStatsB").innerHTML="";
- status.textContent="Ricerca dei profili e delle statistiche su FotMob…";
+ status.textContent="Caricamento classifiche marcatori e assist Serie A…";
  try{
-  const [a,b]=await Promise.all([loadPlayer("compareA","compareStatsA"),loadPlayer("compareB","compareStatsB")]);
-  const keys=["Presenze","Gol","Assist","Minuti"];
-  out.innerHTML=keys.map(k=>{const av=a.stats[k],bv=b.stats[k],an=Number(av),bn=Number(bv),winner=Number.isFinite(an)&&Number.isFinite(bn)?(an===bn?"Pari":an>bn?a.name:b.name):"Confronto non disponibile";return '<div class="data-row"><span><b>'+k+'</b><br>'+a.name+': '+av+' · '+b.name+': '+bv+'</span><b>'+winner+'</b></div>'}).join("");
-  status.textContent="Profili caricati da FotMob. N/D indica una statistica non fornita dal servizio.";
- }catch(e){status.textContent=e.message+" · Riprova tra poco oppure verifica i nomi inseriti.";}
+  const [goals,assists]=await Promise.all([sportScoreList("goals"),sportScoreList("assists")]);
+  const all={goals,assists};
+  const [a,b]=await Promise.all([loadSportPlayer("compareA","compareStatsA",all),loadSportPlayer("compareB","compareStatsB",all)]);
+  const keys=["Gol","Assist"];
+  out.innerHTML=keys.map(k=>{
+   const av=a.stats[k],bv=b.stats[k],an=sportNum(av),bn=sportNum(bv);
+   const winner=an===null||bn===null?"Confronto non disponibile":an===bn?"Pari":an>bn?a.name:b.name;
+   return '<div class="data-row"><span><b>'+k+'</b><br>'+a.name+': '+av+' · '+b.name+': '+bv+'</span><b>'+winner+'</b></div>';
+  }).join("");
+  status.textContent="Dati caricati da SportScore. Il confronto usa le classifiche della Serie A: chi è fuori dalla top 50 non viene indicato come zero.";
+ }catch(e){status.textContent="SportScore non ha restituito i dati: "+(e.message||"errore di rete")+". Riprova tra poco.";}
  finally{button.disabled=false;button.textContent="Cerca e confronta";}
 };
 const nav=$("navToggle"),links=$("mainLinks");if(nav&&links){nav.onclick=()=>{const open=links.classList.toggle("open");nav.setAttribute("aria-expanded",String(open));nav.textContent=open?"✕ Chiudi":"☰ Menu";};links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");nav.setAttribute("aria-expanded","false");nav.textContent="☰ Menu";}));}
