@@ -124,6 +124,7 @@ function extractPlayerStats(profile){
   if(value&&typeof value==="object")value=value.value??value.displayValue??value.fallback;
   for(const [out,keys] of Object.entries(wanted)){
    if(found[out]===undefined&&keys.some(k=>label===k||label.includes(k))&&value!==undefined&&value!==null)found[out]=String(value);
+   if(found[out]===undefined){const direct=Object.keys(v).find(key=>keys.includes(norm(key))&&v[key]!==null&&typeof v[key]!=="object");if(direct)found[out]=String(v[direct]);}
   }
   Object.values(v).forEach(walk);
  }
