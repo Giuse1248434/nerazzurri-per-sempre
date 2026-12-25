@@ -174,13 +174,25 @@ function sportDistance(a,b){
  return prev[b.length];
 }
 function sportFind(rows,name){
- const wanted=sportNorm(name);
- if(!wanted)return null;
- const exact=rows.find(p=>sportNorm(p.name)===wanted);
- if(exact)return exact;
- const ranked=rows.map(p=>({p,n:sportNorm(p.name)})).filter(x=>x.n.length>=5)
-  .map(x=>({...x,d:sportDistance(wanted,x.n)}))
-  .filter(x=>x.d<=Math.max(1,Math.floor(Math.min(wanted.length,x.n.length)*0.16)))
+ const clean=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+ const wanted=clean(name);
+ if(!wanted.length)return null;
+ const exact=rows.filter(p=>clean(p.name).join("")===wanted.join(""));
+ if(exact.length===1)return exact[0];
+ const tokenMatches=rows.filter(p=>{
+  const tokens=clean(p.name);
+  return wanted.length>=2&&wanted.every(t=>tokens.some(x=>x===t||x.startsWith(t)||t.startsWith(x)));
+ });
+ if(tokenMatches.length===1)return tokenMatches[0];
+ const compact=wanted.join("");
+ const contained=rows.filter(p=>{
+  const candidate=clean(p.name).join("");
+  return compact.length>=7&&(candidate.includes(compact)||compact.includes(candidate));
+ });
+ if(contained.length===1)return contained[0];
+ const ranked=rows.map(p=>({p,n:clean(p.name).join("")})).filter(x=>x.n.length>=5)
+  .map(x=>({...x,d:sportDistance(compact,x.n)}))
+  .filter(x=>x.d<=Math.max(2,Math.floor(Math.min(compact.length,x.n.length)*0.25)))
   .sort((a,b)=>a.d-b.d);
  return ranked.length&&(!ranked[1]||ranked[0].d<ranked[1].d)?ranked[0].p:null;
 }
