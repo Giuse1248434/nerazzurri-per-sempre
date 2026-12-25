@@ -65,7 +65,7 @@ section{padding:42px 0}.heading{margin-bottom:19px}.heading h2{font-size:clamp(2
 
 <section id="tessera"><div class="heading"><h2>🎟️ Crea la tua tessera nerazzurra</h2><p>Personalizza la tua tessera virtuale e scaricala come immagine.</p></div><div class="card"><div class="field-grid"><input id="fanName" maxlength="24" placeholder="Il tuo nome"><input id="fanYear" type="number" min="1908" max="2026" placeholder="Anno in cui sei diventato interista"><select id="fanPlayer"><option value="">Giocatore preferito</option><option>Lautaro Martínez</option><option>Javier Zanetti</option><option>Ronaldo</option><option>Diego Milito</option><option>Nicolo Barella</option><option>Federico Dimarco</option><option>Altro</option></select><button class="btn" id="makeCard">Crea tessera</button></div><div id="fanCardPreview" class="fan-card" aria-live="polite"><div class="fan-card-top">INTER CLUB · NERAZZURRI PER SEMPRE</div><div class="fan-card-crest">I M</div><div class="fan-card-name" id="cardName">IL TUO NOME</div><div id="cardDetails">INTERISTA DAL · GIOCATORE PREFERITO</div><div class="fan-card-bottom">UNA FEDE · UNA CITTA' · UNA SQUADRA</div></div><button class="btn" id="downloadFanCard">Scarica tessera PNG</button></div></section>
 
-<section id="confronto"><div class="heading"><h2>⚖️ Comparatore di giocatori</h2><p>Scrivi il nome di due calciatori e il sito proverà a recuperare le statistiche aggiornate.</p></div><div class="card"><div class="grid"><div><h3>Giocatore A</h3><input class="compare-input" id="compareA" placeholder="Es. Lautaro Martínez" autocomplete="off"><div id="compareStatsA" class="data-list"></div></div><div><h3>Giocatore B</h3><input class="compare-input" id="compareB" placeholder="Es. Marcus Thuram" autocomplete="off"><div id="compareStatsB" class="data-list"></div></div></div><button class="btn" id="comparePlayers" type="button">Cerca e confronta</button><div id="compareResults" class="data-list" aria-live="polite"></div><p class="small" id="compareStatus">Fonte: SportScore. Il confronto usa le classifiche di Serie A per gol e assist.</p><a class="btn alt" href="https://sportscore.com/" target="_blank" rel="noopener">Apri SportScore ↗</a></div></section>
+<section id="confronto"><div class="heading"><h2>⚖️ Comparatore di giocatori</h2><p>Scrivi il nome di due calciatori e il sito proverà a recuperare le statistiche aggiornate.</p></div><div class="card"><div class="grid"><div><h3>Giocatore A</h3><input class="compare-input" id="compareA" placeholder="Es. Lautaro Martínez" autocomplete="off"><div id="compareStatsA" class="data-list"></div></div><div><h3>Giocatore B</h3><input class="compare-input" id="compareB" placeholder="Es. Marcus Thuram" autocomplete="off"><div id="compareStatsB" class="data-list"></div></div></div><button class="btn" id="comparePlayers" type="button">Cerca e confronta</button><div id="compareResults" class="data-list" aria-live="polite"></div><p class="small" id="compareStatus">Fonte: dati statistici Lega Serie A per gol e assist.</p><a class="btn alt" href="https://sportscore.com/" target="_blank" rel="noopener">Apri SportScore ↗</a></div></section>
 
 <section id="san-siro"><div class="heading"><h2>🚇 Guida a San Siro</h2><p>Come arrivare, orientarsi e trovare i biglietti per la partita.</p></div><div class="grid"><article class="card"><h3>Metro e tram</h3><p><b>M5 lilla:</b> fermata San Siro Stadio. <b>M1 rossa:</b> fermata Lotto, utile per alcuni settori. <b>Tram 16:</b> capolinea vicino allo stadio.</p></article><article class="card"><h3>Settori</h3><p>Primo, Secondo e Terzo Anello. I settori sono identificati anche dai colori: Verde, Blu, Rosso e Arancio. Controlla sempre settore e ingresso riportati sul biglietto.</p></article><article class="card"><h3>Biglietti</h3><p>Acquista solo dai canali ufficiali Inter. Disponibilità, prezzi e modalità di accesso cambiano in base alla partita.</p><a class="btn alt" href="https://www.inter.it/it/biglietti" target="_blank" rel="noopener">Biglietti ufficiali</a></article></div><p class="small">Indicazioni e accessi possono cambiare durante i lavori e per singoli eventi. Prima di partire verifica gli aggiornamenti di ATM e Inter.</p><a class="btn alt" href="https://www.atm.it/it/AtmNews/AtmInforma/Pagine/PartiteaSanSiroserviziperitifosi.aspx" target="_blank" rel="noopener">Avvisi ATM</a><a class="btn alt" href="https://www.inter.it/it/club/stadio" target="_blank" rel="noopener">Info stadio Inter</a></section>
 <section id="ritrovi"><div class="heading"><h2>🌍 Mappa degli Inter Club e ritrovi</h2><p>Cerca i club ufficiali o i locali dove seguire i nerazzurri.</p></div><div class="card"><div class="field-grid"><input id="clubCity" placeholder="Scrivi città o Paese (es. Milano)"><button class="btn" id="findClubMap" type="button">Cerca sulla mappa</button></div><div class="data-list"><a class="btn alt" href="https://www.inter.it/it/trova-un-inter-club" target="_blank" rel="noopener">Trova un Inter Club ufficiale ↗</a><a class="btn alt" href="https://www.google.com/maps/search/bar+pub+Inter+club+nerazzurri/" target="_blank" rel="noopener">Cerca bar e pub nerazzurri ↗</a></div><p class="small">La ricerca apre una mappa aggiornata. Verifica sempre che il locale trasmetta la partita e che il club sia attivo.</p></div></section>
@@ -141,10 +141,16 @@ async function sportScoreList(kind){
  let season=null;
  serieAWalk(seasons,v=>{if(!season&&(v.seasonName==="2026/2027"||v.seasonName==="2026/27")&&v.seasonId)season=v.seasonId;});
  if(!season)throw new Error("Stagione 2026/27 non trovata nei dati Lega Serie A");
- const first=await serieAJson("/seasons/"+encodeURIComponent(season)+"/stats/players?category=General&page=1&locale=en-GB");
- const pages=Math.max(1,Number(first.pagination?.totalPages)||1);
- const payloads=[first];
- for(let page=2;page<=pages;page++)payloads.push(await serieAJson("/seasons/"+encodeURIComponent(season)+"/stats/players?category=General&page="+page+"&locale=en-GB"));
+ const payloads=[];
+ const maxPages=100;
+ for(let page=1;page<=maxPages;page++){
+  const payload=await serieAJson("/seasons/"+encodeURIComponent(season)+"/stats/players?category=General&page="+page+"&locale=en-GB");
+  payloads.push(payload);
+  const pagination=payload.pagination||{};
+  const totalPages=Number(pagination.totalPages)||0;
+  const isLast=pagination.isLastPage===true||pagination.isLastPage==="true";
+  if(isLast||(totalPages>0&&page>=totalPages)||!Array.isArray(payload.players)||payload.players.length===0)break;
+ }
  const rows=[],seen=new Set(),statIds=kind==="goals"?["goals"]:["assists","Goal Assists"];
  for(const payload of payloads){
   const players=Array.isArray(payload.players)?payload.players:[];
@@ -209,7 +215,7 @@ async function loadSportPlayer(inputId,statsId,all){
  return {name:actualName,stats};
 }
 if($("compareStatus")&&!document.getElementById("sportScoreCredit")){
- $("compareStatus").insertAdjacentHTML("afterend",'<p id="sportScoreCredit" class="small">Dati delle classifiche di Serie A · <a href="https://sportscore.com/" target="_blank" rel="noopener">Powered by SportScore</a></p>');
+ $("compareStatus").insertAdjacentHTML("afterend",'<p id="sportScoreCredit" class="small">Dati statistici Lega Serie A</p>');
 }
 $("comparePlayers").onclick=async()=>{
  const button=$("comparePlayers"),status=$("compareStatus"),out=$("compareResults");
@@ -229,8 +235,8 @@ $("comparePlayers").onclick=async()=>{
    return '<div class="data-row"><span><b>'+k+'</b><br>'+a.name+': '+av+' · '+b.name+': '+bv+'</span><b>'+winner+'</b></div>';
   }).join("");
   status.textContent=assistsAvailable
-   ?"Dati caricati da SportScore. Il confronto usa le classifiche della Serie A: chi è fuori dalla top 50 non viene indicato come zero."
-   :"Gol caricati da SportScore. La classifica assist non è disponibile al momento: il confronto dei gol resta valido.";
+   ?"Dati caricati dalla Lega Serie A. Il confronto usa le statistiche disponibili per la stagione selezionata."
+   :"Gol caricati dalla Lega Serie A. La classifica assist non è disponibile al momento: il confronto dei gol resta valido.";
  }catch(e){status.textContent="SportScore non ha restituito i dati: "+(e.message||"errore di rete")+". Riprova tra poco.";}
  finally{button.disabled=false;button.textContent="Cerca e confronta";}
 };
