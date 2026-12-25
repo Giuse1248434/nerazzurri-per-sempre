@@ -119,22 +119,26 @@ document.getElementById("addScorer").onclick=()=>{const player=document.getEleme
 function loadFormation(){const f=npsStore.get("formation")[0];if(!f)return;document.getElementById("formationName").value=f.name||"";document.getElementById("formationModule").value=f.module||"3-5-2";document.querySelectorAll("[data-player]").forEach(el=>el.value=f.players[Number(el.dataset.player)]||"")}
 document.getElementById("saveFormation").onclick=()=>{const name=document.getElementById("formationName").value.trim(),module=document.getElementById("formationModule").value,players=Array.from(document.querySelectorAll("[data-player]")).map(el=>el.value.trim());if(!name){alert("Inserisci un nome per la formazione.");return}npsStore.set("formation",[{name,module,players}]);alert("Formazione salvata!");};
 async function fetchFotmobJson(url){
+ const encoded=encodeURIComponent(url);
  const attempts=[
-  ()=>fetch(url,{headers:{"Accept":"application/json"}}),
-  ()=>fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url),{headers:{"Accept":"application/json"}})
+  ["FotMob diretto",url],
+  ["AllOrigins","https://api.allorigins.win/raw?url="+encoded],
+  ["CorsProxy","https://corsproxy.io/?url="+encoded],
+  ["CodeTabs","https://api.codetabs.com/v1/proxy?quest="+encoded]
  ];
- let lastError;
- for(const attempt of attempts){
+ let errors=[];
+ for(const [label,target] of attempts){
   try{
-   const res=await attempt();
+   const res=await fetch(target,{headers:{"Accept":"application/json"}});
    if(!res.ok)throw new Error("HTTP "+res.status);
-   const type=res.headers.get("content-type")||"";
    const body=await res.text();
-   if(type.includes("text/html")||/^\\s*<!doctype html/i.test(body))throw new Error("Risposta non JSON");
-   return JSON.parse(body);
-  }catch(e){lastError=e;}
+   if(/^\s*<!doctype html/i.test(body)||/^\s*<html/i.test(body))throw new Error("Il proxy ha restituito una pagina HTML");
+   const data=JSON.parse(body);
+   if(!data||typeof data!=="object")throw new Error("Risposta JSON non valida");
+   return data;
+  }catch(e){errors.push(label+": "+(e.message||"errore di rete"));}
  }
- throw new Error("FotMob non raggiungibile dal browser ("+(lastError?.message||"errore di rete")+")");
+ throw new Error("Servizio statistiche non raggiungibile. "+errors.join(" · "));
 }
 async function searchFotmobPlayer(name){
  const url="https://apigw.fotmob.com/searchapi/suggest?term="+encodeURIComponent(name)+"&lang=en";
