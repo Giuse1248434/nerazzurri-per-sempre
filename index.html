@@ -182,4 +182,25 @@ document.getElementById("comparePlayers").onclick=()=>{const a=document.getEleme
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+</script><script>
+(function(){
+ function init(){
+  var btn=document.getElementById("comparePlayers"),out=document.getElementById("compareResults");
+  if(!btn||!out||btn.dataset.compareFix)return;
+  btn.dataset.compareFix="1";btn.type="button";
+  btn.addEventListener("click",function(ev){
+   ev.preventDefault();
+   var a=(document.getElementById("compareA").value||"Giocatore A").trim();
+   var b=(document.getElementById("compareB").value||"Giocatore B").trim();
+   var rows=[["Gol","goalsA","goalsB"],["Assist","assistsA","assistsB"],["Minuti","minutesA","minutesB"],["Media voto","ratingA","ratingB"]];
+   out.innerHTML=rows.map(function(r){
+    var va=Number(document.getElementById(r[1]).value||0),vb=Number(document.getElementById(r[2]).value||0);
+    var winner=va===vb?"Pari":(va>vb?a:b);
+    return '<div class="data-row"><span><b>'+r[0]+'</b><br>'+a+': '+va+' · '+b+': '+vb+'</span><b>'+winner+'</b></div>';
+   }).join("");
+   out.scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
 </script></body></html>
