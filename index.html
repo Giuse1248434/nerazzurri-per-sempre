@@ -194,6 +194,7 @@ document.getElementById("comparePlayers").onclick=()=>{const a=document.getEleme
   btn.dataset.compareFix="1";btn.type="button";
   btn.addEventListener("click",function(ev){
    ev.preventDefault();
+   if(document.getElementById("compareA").tagName==="SELECT")return;
    var a=(document.getElementById("compareA").value||"Giocatore A").trim();
    var b=(document.getElementById("compareB").value||"Giocatore B").trim();
    var rows=[["Gol","goalsA","goalsB"],["Assist","assistsA","assistsB"],["Minuti","minutesA","minutesB"],["Media voto","ratingA","ratingB"]];
