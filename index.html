@@ -105,4 +105,32 @@ document.getElementById("wordReset").onclick=()=>{wordTries=0;wordDone=false;wor
 document.getElementById("makeCard").onclick=()=>{const name=document.getElementById("fanName").value.trim(),year=document.getElementById("fanYear").value,player=document.getElementById("fanPlayer").value;if(!name||!year||Number(year)<1908||Number(year)>2026||!player){alert("Inserisci nome, anno valido e giocatore preferito.");return}document.getElementById("cardName").textContent=name;document.getElementById("cardDetails").textContent="INTERISTA DAL "+year+" · "+player};
 document.getElementById("downloadFanCard").onclick=()=>{const name=document.getElementById("cardName").textContent;if(name==="IL TUO NOME"){alert("Prima crea la tessera.");return}const canvas=document.createElement("canvas");canvas.width=1100;canvas.height=620;const x=canvas.getContext("2d");const g=x.createLinearGradient(0,0,1100,620);g.addColorStop(0,"#050b16");g.addColorStop(1,"#0756a5");x.fillStyle=g;x.fillRect(0,0,1100,620);x.strokeStyle="#8bc2ff";x.lineWidth=12;x.strokeRect(22,22,1056,576);x.fillStyle="#fff";x.font="bold 34px Arial";x.fillText("INTER CLUB · NERAZZURRI PER SEMPRE",65,95);x.font="bold 100px Arial";x.fillText("I M",65,250);x.font="bold 68px Arial";x.fillText(name.toUpperCase().slice(0,22),65,365);x.font="bold 30px Arial";x.fillText(document.getElementById("cardDetails").textContent,65,435);x.font="bold 24px Arial";x.fillStyle="#b9dcff";x.fillText("UNA FEDE · UNA CITTA' · UNA SQUADRA",65,535);const a=document.createElement("a");a.download="tessera-nerazzurra.png";a.href=canvas.toDataURL("image/png");a.click()};
 document.getElementById("comparePlayers").onclick=()=>{const a=document.getElementById("compareA").value.trim()||"Giocatore A",b=document.getElementById("compareB").value.trim()||"Giocatore B",metrics=[["Gol","goalsA","goalsB"],["Assist","assistsA","assistsB"],["Minuti","minutesA","minutesB"],["Media voto","ratingA","ratingB"]];document.getElementById("compareResults").innerHTML=metrics.map(([label,ia,ib])=>{const va=Number(document.getElementById(ia).value||0),vb=Number(document.getElementById(ib).value||0),winner=va===vb?"Pari":va>vb?a:b;return '<div class="data-row"><span><b>'+label+'</b><br>'+a+': '+va+' · '+b+': '+vb+'</span><b>'+winner+'</b></div>'}).join("")};
+</script><script>
+(function(){
+ const init=function(){
+  const input=document.getElementById("wordGuess"), submit=document.getElementById("wordSubmit"), reset=document.getElementById("wordReset"), status=document.getElementById("wordStatus"), hints=document.getElementById("wordHints");
+  if(!input||!submit||!reset||!status||!hints)return;
+  const players=[{name:"Lautaro Martínez",role:"Attaccante",nation:"Argentina",years:"2018–oggi",number:"10"},{name:"Javier Zanetti",role:"Difensore/centrocampista",nation:"Argentina",years:"1995–2014",number:"4"},{name:"Ronaldo",role:"Attaccante",nation:"Brasile",years:"1997–2002",number:"10"},{name:"Diego Milito",role:"Attaccante",nation:"Argentina",years:"2009–2014",number:"22"},{name:"Wesley Sneijder",role:"Trequartista",nation:"Paesi Bassi",years:"2009–2013",number:"10"},{name:"Samuel Eto'o",role:"Attaccante",nation:"Camerun",years:"2009–2011",number:"9"},{name:"Esteban Cambiasso",role:"Centrocampista",nation:"Argentina",years:"2004–2014",number:"19"},{name:"Christian Vieri",role:"Attaccante",nation:"Italia",years:"1999–2005",number:"32"},{name:"Giuseppe Bergomi",role:"Difensore",nation:"Italia",years:"1979–1999",number:"2"},{name:"Adriano",role:"Attaccante",nation:"Brasile",years:"2001–2009",number:"10"},{name:"Roberto Baggio",role:"Attaccante",nation:"Italia",years:"1998–2000",number:"10"}];
+  let target=players[Math.floor(Date.now()/86400000)%players.length],tries=0,done=false;
+  const norm=v=>v.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim().replace(/\\s+/g," ");
+  function render(){
+   status.textContent=done?(norm(input.dataset.last||"")===norm(target.name)?"Indovinato! Era "+target.name:"Tentativi finiti. Il giocatore era "+target.name):"Tentativi rimasti: "+(5-tries);
+   const clues=[["Ruolo",target.role],["Nazionalità",target.nation],["Anni all’Inter",target.years],["Numero di maglia",target.number]];
+   hints.innerHTML=tries?clues.slice(0,Math.min(tries,4)).map((c,i)=>'<div class="data-row"><span><b>Indizio '+(i+1)+" · "+c[0]+"</b><br>"+c[1]+"</span></div>").join(""):'<p class="small">Fai un tentativo sbagliato per ricevere il primo indizio.</p>';
+   submit.disabled=done;
+  }
+  submit.onclick=function(){
+   if(done)return;
+   const guess=input.value.trim();
+   if(!guess){status.textContent="Scrivi prima il nome di un giocatore.";return;}
+   tries++;input.dataset.last=guess;
+   if(norm(guess)===norm(target.name))done=true;else if(tries>=5)done=true;
+   render();input.value="";
+  };
+  input.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();submit.click();}};
+  reset.onclick=function(){tries=0;done=false;delete input.dataset.last;target=players[Math.floor(Math.random()*players.length)];input.value="";render();};
+  render();
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
 </script></body></html>
