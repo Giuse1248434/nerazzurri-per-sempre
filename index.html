@@ -150,12 +150,13 @@ async function sportScoreList(kind){
   const players=Array.isArray(payload.players)?payload.players:[];
   for(const player of players){
    if(!Array.isArray(player.stats))continue;
-   const name=player.displayName||[player.mediaFirstName,player.mediaLastName].filter(Boolean).join(" ")||player.shortName||player.shirtName;
+   const aliases=[player.displayName,[player.mediaFirstName,player.mediaLastName].filter(Boolean).join(" "),player.shortName,player.shirtName].filter(Boolean).map(String);
+   const name=aliases[0]||"";
    if(!name)continue;
    let raw=null;
    for(const stat of player.stats){if(statIds.includes(stat.statsId)){raw=sportNum(stat.statsValue);if(raw!==null)break;}}
    const id=String(player.playerId||player.id||name);
-   if(!seen.has(id)){seen.add(id);rows.push({name:String(name),value:raw});}
+   if(!seen.has(id)){seen.add(id);rows.push({name:String(name),aliases,value:raw});}
   }
  }
  if(!rows.length)throw new Error("La classifica "+(kind==="goals"?"marcatori":"assist")+" non contiene dati");
@@ -177,21 +178,22 @@ function sportFind(rows,name){
  const clean=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
  const wanted=clean(name);
  if(!wanted.length)return null;
- const exact=rows.filter(p=>clean(p.name).join("")===wanted.join(""));
+ const playerTokens=p=>clean([p.name,...(p.aliases||[])].join(" "));
+ const exact=rows.filter(p=>playerTokens(p).join("")===wanted.join(""));
  if(exact.length===1)return exact[0];
  const tokenMatches=rows.filter(p=>{
-  const tokens=clean(p.name);
+  const tokens=playerTokens(p);
   if(wanted.length===1)return tokens.some(x=>x===wanted[0]||x.startsWith(wanted[0]));
   return wanted.every(t=>tokens.some(x=>x===t||x.startsWith(t)||t.startsWith(x)));
  });
  if(tokenMatches.length===1)return tokenMatches[0];
  const compact=wanted.join("");
  const contained=rows.filter(p=>{
-  const candidate=clean(p.name).join("");
+  const candidate=playerTokens(p).join("");
   return compact.length>=7&&(candidate.includes(compact)||compact.includes(candidate));
  });
  if(contained.length===1)return contained[0];
- const ranked=rows.map(p=>({p,n:clean(p.name).join("")})).filter(x=>x.n.length>=5)
+ const ranked=rows.map(p=>({p,n:playerTokens(p).join("")})).filter(x=>x.n.length>=5)
   .map(x=>({...x,d:sportDistance(compact,x.n)}))
   .filter(x=>x.d<=Math.max(2,Math.floor(Math.min(compact.length,x.n.length)*0.25)))
   .sort((a,b)=>a.d-b.d);
