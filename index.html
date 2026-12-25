@@ -181,7 +181,8 @@ function sportFind(rows,name){
  if(exact.length===1)return exact[0];
  const tokenMatches=rows.filter(p=>{
   const tokens=clean(p.name);
-  return wanted.length>=2&&wanted.every(t=>tokens.some(x=>x===t||x.startsWith(t)||t.startsWith(x)));
+  if(wanted.length===1)return tokens.some(x=>x===wanted[0]||x.startsWith(wanted[0]));
+  return wanted.every(t=>tokens.some(x=>x===t||x.startsWith(t)||t.startsWith(x)));
  });
  if(tokenMatches.length===1)return tokenMatches[0];
  const compact=wanted.join("");
