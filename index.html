@@ -159,9 +159,28 @@ async function sportScoreList(kind){
  if(!rows.length)throw new Error("La classifica "+(kind==="goals"?"marcatori":"assist")+" non contiene dati");
  return rows;
 }
+function sportDistance(a,b){
+ const prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  let diagonal=prev[0];prev[0]=i;
+  for(let j=1;j<=b.length;j++){
+   const above=prev[j];
+   prev[j]=Math.min(prev[j]+1,prev[j-1]+1,diagonal+(a[i-1]===b[j-1]?0:1));
+   diagonal=above;
+  }
+ }
+ return prev[b.length];
+}
 function sportFind(rows,name){
  const wanted=sportNorm(name);
- return rows.find(p=>sportNorm(p.name)===wanted)||rows.find(p=>sportNorm(p.name).includes(wanted)||wanted.includes(sportNorm(p.name)));
+ if(!wanted)return null;
+ const exact=rows.find(p=>sportNorm(p.name)===wanted);
+ if(exact)return exact;
+ const ranked=rows.map(p=>({p,n:sportNorm(p.name)})).filter(x=>x.n.length>=5)
+  .map(x=>({...x,d:sportDistance(wanted,x.n)}))
+  .filter(x=>x.d<=Math.max(1,Math.floor(Math.min(wanted.length,x.n.length)*0.16)))
+  .sort((a,b)=>a.d-b.d);
+ return ranked.length&&(!ranked[1]||ranked[0].d<ranked[1].d)?ranked[0].p:null;
 }
 async function loadSportPlayer(inputId,statsId,all){
  const name=$(inputId).value.trim();
