@@ -154,7 +154,6 @@ async function sportScoreList(kind){
    if(!name)continue;
    let raw=null;
    for(const stat of player.stats){if(statIds.includes(stat.statsId)){raw=sportNum(stat.statsValue);if(raw!==null)break;}}
-   if(raw===null)continue;
    const id=String(player.playerId||player.id||name);
    if(!seen.has(id)){seen.add(id);rows.push({name:String(name),value:raw});}
   }
@@ -190,7 +189,7 @@ async function loadSportPlayer(inputId,statsId,all){
  if(!name)throw new Error("Scrivi il nome del giocatore");
  const goals=sportFind(all.goals,name),assists=sportFind(all.assists,name);
  const actualName=goals?.name||assists?.name||name;
- const stats={Gol:goals?goals.value:"Non trovato nei dati ricevuti",Assist:all.assists.length?(assists?assists.value:"Non trovato nei dati ricevuti"):"Dato non disponibile"};
+ const stats={Gol:!goals?"Giocatore non presente nei dati":goals.value===null?"Dato non disponibile":goals.value,Assist:!all.assists.length?"Dato non disponibile":!assists?"Giocatore non presente nei dati":assists.value===null?"Dato non disponibile":assists.value};
  $(statsId).innerHTML='<div class="data-row"><span><b>'+actualName.replace(/[&<>"]/g,"")+'</b><br><small>Serie A · classifica attuale</small></span><b>Ricerca completata</b></div>'+Object.entries(stats).map(([k,v])=>'<div class="data-row"><span>'+k+'</span><b>'+String(v).replace(/[&<>"]/g,"")+'</b></div>').join("");
  return {name:actualName,stats};
 }
