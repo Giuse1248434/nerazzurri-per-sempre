@@ -114,7 +114,7 @@ document.getElementById("comparePlayers").onclick=()=>{const a=document.getEleme
   let target=players[Math.floor(Date.now()/86400000)%players.length],tries=0,done=false;
   const norm=v=>v.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim().replace(/\\s+/g," ");
   function render(){
-   status.textContent=done?(norm(input.dataset.last||"")===norm(target.name)?"Indovinato! Era "+target.name:"Tentativi finiti. Il giocatore era "+target.name):"Tentativi rimasti: "+(5-tries);
+   input.dataset.tryCount=String(tries);input.dataset.solved=String(done&&norm(input.dataset.last||"")===norm(target.name));status.textContent=done?(norm(input.dataset.last||"")===norm(target.name)?"Indovinato! Era "+target.name:"Tentativi finiti. Il giocatore era "+target.name):"Tentativi rimasti: "+(5-tries);
    const clues=[["Ruolo",target.role],["Nazionalità",target.nation],["Anni all’Inter",target.years],["Numero di maglia",target.number]];
    hints.innerHTML=tries?clues.slice(0,Math.min(tries,4)).map((c,i)=>'<div class="data-row"><span><b>Indizio '+(i+1)+" · "+c[0]+"</b><br>"+c[1]+"</span></div>").join(""):'<p class="small">Fai un tentativo sbagliato per ricevere il primo indizio.</p>';
    submit.disabled=done;
@@ -246,11 +246,9 @@ $("shareRatings").onclick=$("downloadRatings").onclick=()=>{
 };
 $("shareRatings").dataset.action="share";
 $("shareWordle").onclick=async()=>{
- const st=$("wordStatus").textContent,tries=Number((st.match(/Tentativi rimasti: (\d+)/)||[])[1]);
- const done=/Indovinato|Tentativi finiti/.test(st);
- const used=done?5-(Number.isFinite(tries)?tries:0):5-(Number.isFinite(tries)?tries:0);
- const solved=/Indovinato/.test(st);
- const squares=Array.from({length:5},(_,i)=>i<used?(solved&&i===used-1?"🟦":"⬛"):"⬜").join("");
+ const st=$("wordStatus").textContent,field=$("wordGuess");
+ const used=Number(field.dataset.tryCount||0),solved=field.dataset.solved==="true";
+ const squares=Array.from({length:used},(_,i)=>solved&&i===used-1?"🟦":"⬛").join("")+Array.from({length:5-used},()=>"⬜").join("");
  const result="Wordle nerazzurro\n"+(solved?used+"/5":"X/5")+"\n"+squares;
  try{await navigator.clipboard.writeText(result);$("wordShareStatus").textContent="Risultato copiato negli appunti";}catch(e){$("wordShareStatus").textContent=result;}
 };
