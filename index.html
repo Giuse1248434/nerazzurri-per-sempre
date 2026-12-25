@@ -133,4 +133,33 @@ document.getElementById("comparePlayers").onclick=()=>{const a=document.getEleme
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+</script><script>
+(function(){
+ function setup(){
+  var btn=document.getElementById("downloadFanCard");
+  var card=document.getElementById("fanCardPreview");
+  if(!btn||!card||btn.dataset.safeDownloadBound)return;
+  btn.dataset.safeDownloadBound="1";
+  btn.addEventListener("click",function(){
+   try{
+    var name=document.getElementById("cardName").textContent;
+    if(name==="IL TUO NOME"){alert("Prima crea la tessera.");return;}
+    var c=document.createElement("canvas");c.width=1100;c.height=620;
+    var ctx=c.getContext("2d");if(!ctx)throw new Error("Canvas non disponibile");
+    var grad=ctx.createLinearGradient(0,0,1100,620);grad.addColorStop(0,"#050b16");grad.addColorStop(1,"#0756a5");
+    ctx.fillStyle=grad;ctx.fillRect(0,0,1100,620);ctx.strokeStyle="#8bc2ff";ctx.lineWidth=12;ctx.strokeRect(22,22,1056,576);
+    ctx.fillStyle="#fff";ctx.font="bold 34px Arial";ctx.fillText("INTER CLUB · NERAZZURRI PER SEMPRE",65,95);
+    ctx.font="bold 100px Arial";ctx.fillText("I M",65,250);ctx.font="bold 68px Arial";ctx.fillText(name.toUpperCase().slice(0,22),65,365);
+    ctx.font="bold 30px Arial";ctx.fillText(document.getElementById("cardDetails").textContent,65,435);
+    ctx.font="bold 24px Arial";ctx.fillStyle="#b9dcff";ctx.fillText("UNA FEDE · UNA CITTA' · UNA SQUADRA",65,535);
+    var url=c.toDataURL("image/png");
+    var old=document.getElementById("fanCardDownloadFallback");if(old)old.remove();
+    var link=document.createElement("a");link.id="fanCardDownloadFallback";link.href=url;link.download="tessera-nerazzurra.png";link.textContent="Apri o salva la tessera";link.style.cssText="display:block;margin:14px 0;padding:14px;background:#0756a5;color:white;text-align:center;border-radius:10px;font-weight:bold";
+    btn.insertAdjacentElement("afterend",link);
+    link.click();
+   }catch(err){alert("Non riesco a creare l'immagine. Riprova in Chrome.");}
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup);else setup();
+})();
 </script></body></html>
