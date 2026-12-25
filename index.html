@@ -65,7 +65,7 @@ section{padding:42px 0}.heading{margin-bottom:19px}.heading h2{font-size:clamp(2
 
 <section id="tessera"><div class="heading"><h2>🎟️ Crea la tua tessera nerazzurra</h2><p>Personalizza la tua tessera virtuale e scaricala come immagine.</p></div><div class="card"><div class="field-grid"><input id="fanName" maxlength="24" placeholder="Il tuo nome"><input id="fanYear" type="number" min="1908" max="2026" placeholder="Anno in cui sei diventato interista"><select id="fanPlayer"><option value="">Giocatore preferito</option><option>Lautaro Martínez</option><option>Javier Zanetti</option><option>Ronaldo</option><option>Diego Milito</option><option>Nicolo Barella</option><option>Federico Dimarco</option><option>Altro</option></select><button class="btn" id="makeCard">Crea tessera</button></div><div id="fanCardPreview" class="fan-card" aria-live="polite"><div class="fan-card-top">INTER CLUB · NERAZZURRI PER SEMPRE</div><div class="fan-card-crest">I M</div><div class="fan-card-name" id="cardName">IL TUO NOME</div><div id="cardDetails">INTERISTA DAL · GIOCATORE PREFERITO</div><div class="fan-card-bottom">UNA FEDE · UNA CITTA' · UNA SQUADRA</div></div><button class="btn" id="downloadFanCard">Scarica tessera PNG</button></div></section>
 
-<section id="confronto"><div class="heading"><h2>⚖️ Comparatore di giocatori</h2><p>Scegli due giocatori della rosa 2026/27. I dati Serie A sono precompilati.</p></div><div class="card"><div class="grid"><div><h3>Giocatore A</h3><select class="compare-input" id="compareA"></select><div id="compareStatsA" class="data-list"></div></div><div><h3>Giocatore B</h3><select class="compare-input" id="compareB"></select><div id="compareStatsB" class="data-list"></div></div></div><button class="btn" id="comparePlayers">Confronta</button><div id="compareResults" class="data-list"></div><p class="small">Statistiche Serie A 2026/27 consultate il 25 dicembre 2026. I dati possono variare dopo ogni giornata.</p><a class="btn alt" href="https://www.fotmob.com/leagues/55/stats/season/36072/players/mins_played/team/8636/inter" target="_blank" rel="noopener">Fonte statistiche e aggiornamenti ↗</a></div></section>
+<section id="confronto"><div class="heading"><h2>⚖️ Comparatore di giocatori</h2><p>Scrivi il nome di due calciatori e il sito proverà a recuperare le statistiche aggiornate.</p></div><div class="card"><div class="grid"><div><h3>Giocatore A</h3><input class="compare-input" id="compareA" placeholder="Es. Lautaro Martínez" autocomplete="off"><div id="compareStatsA" class="data-list"></div></div><div><h3>Giocatore B</h3><input class="compare-input" id="compareB" placeholder="Es. Marcus Thuram" autocomplete="off"><div id="compareStatsB" class="data-list"></div></div></div><button class="btn" id="comparePlayers" type="button">Cerca e confronta</button><div id="compareResults" class="data-list" aria-live="polite"></div><p class="small" id="compareStatus">Fonte: FotMob. I dati disponibili dipendono dal profilo e dalla competizione. Se il servizio non risponde, riprova più tardi.</p><a class="btn alt" href="https://www.fotmob.com/" target="_blank" rel="noopener">Apri FotMob ↗</a></div></section>
 
 <section id="san-siro"><div class="heading"><h2>🚇 Guida a San Siro</h2><p>Come arrivare, orientarsi e trovare i biglietti per la partita.</p></div><div class="grid"><article class="card"><h3>Metro e tram</h3><p><b>M5 lilla:</b> fermata San Siro Stadio. <b>M1 rossa:</b> fermata Lotto, utile per alcuni settori. <b>Tram 16:</b> capolinea vicino allo stadio.</p></article><article class="card"><h3>Settori</h3><p>Primo, Secondo e Terzo Anello. I settori sono identificati anche dai colori: Verde, Blu, Rosso e Arancio. Controlla sempre settore e ingresso riportati sul biglietto.</p></article><article class="card"><h3>Biglietti</h3><p>Acquista solo dai canali ufficiali Inter. Disponibilità, prezzi e modalità di accesso cambiano in base alla partita.</p><a class="btn alt" href="https://www.inter.it/it/biglietti" target="_blank" rel="noopener">Biglietti ufficiali</a></article></div><p class="small">Indicazioni e accessi possono cambiare durante i lavori e per singoli eventi. Prima di partire verifica gli aggiornamenti di ATM e Inter.</p><a class="btn alt" href="https://www.atm.it/it/AtmNews/AtmInforma/Pagine/PartiteaSanSiroserviziperitifosi.aspx" target="_blank" rel="noopener">Avvisi ATM</a><a class="btn alt" href="https://www.inter.it/it/club/stadio" target="_blank" rel="noopener">Info stadio Inter</a></section>
 <section id="ritrovi"><div class="heading"><h2>🌍 Mappa degli Inter Club e ritrovi</h2><p>Cerca i club ufficiali o i locali dove seguire i nerazzurri.</p></div><div class="card"><div class="field-grid"><input id="clubCity" placeholder="Scrivi città o Paese (es. Milano)"><button class="btn" id="findClubMap" type="button">Cerca sulla mappa</button></div><div class="data-list"><a class="btn alt" href="https://www.inter.it/it/trova-un-inter-club" target="_blank" rel="noopener">Trova un Inter Club ufficiale ↗</a><a class="btn alt" href="https://www.google.com/maps/search/bar+pub+Inter+club+nerazzurri/" target="_blank" rel="noopener">Cerca bar e pub nerazzurri ↗</a></div><p class="small">La ricerca apre una mappa aggiornata. Verifica sempre che il locale trasmetta la partita e che il club sia attivo.</p></div></section>
@@ -96,187 +96,65 @@ document.getElementById("addTransfer").onclick=()=>{const player=document.getEle
 function renderScorers(){const el=document.getElementById("scorersList"),a=npsStore.get("scorers").sort((x,y)=>y.goals-x.goals||y.assists-x.assists);el.innerHTML=a.length?a.map((x,i)=>'<div class="data-row"><div><b>'+(i+1)+'. '+npsEsc(x.player)+'</b><br><small>'+x.assists+' assist</small></div><b>'+x.goals+' gol</b></div>').join(""):'<p class="small">Inserisci i primi marcatori.</p>'}
 document.getElementById("addScorer").onclick=()=>{const player=document.getElementById("scorerPlayer").value.trim(),goals=Number(document.getElementById("scorerGoals").value),assists=Number(document.getElementById("scorerAssists").value||0);if(!player||!Number.isInteger(goals)||goals<0||!Number.isInteger(assists)||assists<0){alert("Inserisci un nome e statistiche valide.");return}const a=npsStore.get("scorers"),i=a.findIndex(x=>x.player.toLowerCase()===player.toLowerCase());if(i>=0)a[i]={player,goals,assists};else a.push({player,goals,assists});npsStore.set("scorers",a);document.getElementById("scorerPlayer").value="";document.getElementById("scorerGoals").value="";document.getElementById("scorerAssists").value="";renderScorers()};
 function loadFormation(){const f=npsStore.get("formation")[0];if(!f)return;document.getElementById("formationName").value=f.name||"";document.getElementById("formationModule").value=f.module||"3-5-2";document.querySelectorAll("[data-player]").forEach(el=>el.value=f.players[Number(el.dataset.player)]||"")}
-document.getElementById("saveFormation").onclick=()=>{const players=[...document.querySelectorAll("[data-player]")].map(el=>el.value.trim());npsStore.set("formation",[{name:document.getElementById("formationName").value.trim(),module:document.getElementById("formationModule").value,players}]);document.getElementById("formationStatus").textContent="Formazione salvata su questo dispositivo."};
-document.getElementById("clearFormation").onclick=()=>{document.querySelectorAll("[data-player]").forEach(el=>el.value="");document.getElementById("formationName").value="";npsStore.set("formation",[]);document.getElementById("formationStatus").textContent="Formazione svuotata."};
-renderRatings();renderTransfers();renderScorers();loadFormation();
-
-
-const wordBank=[{name:"Lautaro Martínez",role:"Attaccante",nation:"Argentina",years:"2018–oggi",number:"10"},{name:"Javier Zanetti",role:"Difensore/centrocampista",nation:"Argentina",years:"1995–2014",number:"4"},{name:"Ronaldo",role:"Attaccante",nation:"Brasile",years:"1997–2002",number:"10"},{name:"Diego Milito",role:"Attaccante",nation:"Argentina",years:"2009–2014",number:"22"},{name:"Wesley Sneijder",role:"Trequartista",nation:"Paesi Bassi",years:"2009–2013",number:"10"},{name:"Samuel Eto'o",role:"Attaccante",nation:"Camerun",years:"2009–2011",number:"9"},{name:"Esteban Cambiasso",role:"Centrocampista",nation:"Argentina",years:"2004–2014",number:"19"},{name:"Christian Vieri",role:"Attaccante",nation:"Italia",years:"1999–2005",number:"32"},{name:"Giuseppe Bergomi",role:"Difensore",nation:"Italia",years:"1979–1999",number:"2"},{name:"Adriano",role:"Attaccante",nation:"Brasile",years:"2001–2009",number:"10"},{name:"Roberto Baggio",role:"Attaccante",nation:"Italia",years:"1998–2000",number:"10"}];
-const dayIndex=Math.floor(Date.now()/86400000)%wordBank.length;let wordTarget=wordBank[dayIndex],wordTries=0,wordDone=false;
-function wordRender(){document.getElementById("wordStatus").textContent=wordDone?(wordTries<5?"Indovinato! Il giocatore era "+wordTarget.name:"Tentativi finiti. Era "+wordTarget.name):"Tentativi rimasti: "+(5-wordTries);const clues=[["Ruolo",wordTarget.role],["Nazionalità",wordTarget.nation],["Anni all’Inter",wordTarget.years],["Numero di maglia",wordTarget.number]];document.getElementById("wordHints").innerHTML=wordTries?clues.slice(0,Math.min(wordTries,4)).map(([label,value])=>'<div class="data-row"><span><b>Indizio '+label+'</b><br>'+value+'</span></div>').join(""):'<p class="small">Gli indizi appariranno dopo ogni risposta sbagliata.</p>';document.getElementById("wordSubmit").disabled=wordDone||wordTries>=5}
-document.getElementById("wordSubmit").onclick=()=>{if(wordDone||wordTries>=5)return;const v=document.getElementById("wordGuess").value.trim().toLocaleLowerCase("it");if(!v)return;wordTries++;if(v===wordTarget.name.toLocaleLowerCase("it"))wordDone=true;else if(wordTries>=5)wordDone=true;wordRender();document.getElementById("wordGuess").value=""};
-document.getElementById("wordReset").onclick=()=>{wordTries=0;wordDone=false;wordTarget=wordBank[Math.floor(Math.random()*wordBank.length)];wordRender();document.getElementById("wordGuess").value=""};wordRender();
-document.getElementById("makeCard").onclick=()=>{const name=document.getElementById("fanName").value.trim(),year=document.getElementById("fanYear").value,player=document.getElementById("fanPlayer").value;if(!name||!year||Number(year)<1908||Number(year)>2026||!player){alert("Inserisci nome, anno valido e giocatore preferito.");return}document.getElementById("cardName").textContent=name;document.getElementById("cardDetails").textContent="INTERISTA DAL "+year+" · "+player};
-document.getElementById("downloadFanCard").onclick=async()=>{const name=document.getElementById("cardName").textContent;if(name==="IL TUO NOME"){alert("Prima crea la tessera.");return}try{const canvas=document.createElement("canvas");canvas.width=1100;canvas.height=620;const x=canvas.getContext("2d");if(!x)throw new Error("Canvas non disponibile");const g=x.createLinearGradient(0,0,1100,620);g.addColorStop(0,"#050b16");g.addColorStop(1,"#0756a5");x.fillStyle=g;x.fillRect(0,0,1100,620);x.strokeStyle="#8bc2ff";x.lineWidth=12;x.strokeRect(22,22,1056,576);x.fillStyle="#fff";x.font="bold 34px Arial";x.fillText("INTER CLUB · NERAZZURRI PER SEMPRE",65,95);x.font="bold 100px Arial";x.fillText("I M",65,250);x.font="bold 68px Arial";x.fillText(name.toUpperCase().slice(0,22),65,365);x.font="bold 30px Arial";x.fillText(document.getElementById("cardDetails").textContent,65,435);x.font="bold 24px Arial";x.fillStyle="#b9dcff";x.fillText("UNA FEDE · UNA CITTA' · UNA SQUADRA",65,535);const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("PNG non creato")),"image/png"));const file=new File([blob],"tessera-nerazzurra.png",{type:"image/png"});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"La mia tessera nerazzurra"});return}const url=canvas.toDataURL("image/png");const a=document.createElement("a");a.href=url;a.download="tessera-nerazzurra.png";a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();}catch(e){alert("Download non riuscito. Apri il sito in Chrome e riprova.");}};
-document.getElementById("comparePlayers").onclick=()=>{const a=document.getElementById("compareA").value.trim()||"Giocatore A",b=document.getElementById("compareB").value.trim()||"Giocatore B",metrics=[["Gol","goalsA","goalsB"],["Assist","assistsA","assistsB"],["Minuti","minutesA","minutesB"],["Media voto","ratingA","ratingB"]];document.getElementById("compareResults").innerHTML=metrics.map(([label,ia,ib])=>{const va=Number(document.getElementById(ia).value||0),vb=Number(document.getElementById(ib).value||0),winner=va===vb?"Pari":va>vb?a:b;return '<div class="data-row"><span><b>'+label+'</b><br>'+a+': '+va+' · '+b+': '+vb+'</span><b>'+winner+'</b></div>'}).join("")};
-</script><script>
-(function(){
- const init=function(){
-  const input=document.getElementById("wordGuess"), submit=document.getElementById("wordSubmit"), reset=document.getElementById("wordReset"), status=document.getElementById("wordStatus"), hints=document.getElementById("wordHints");
-  if(!input||!submit||!reset||!status||!hints)return;
-  const players=[{name:"Lautaro Martínez",role:"Attaccante",nation:"Argentina",years:"2018–oggi",number:"10"},{name:"Javier Zanetti",role:"Difensore/centrocampista",nation:"Argentina",years:"1995–2014",number:"4"},{name:"Ronaldo",role:"Attaccante",nation:"Brasile",years:"1997–2002",number:"10"},{name:"Diego Milito",role:"Attaccante",nation:"Argentina",years:"2009–2014",number:"22"},{name:"Wesley Sneijder",role:"Trequartista",nation:"Paesi Bassi",years:"2009–2013",number:"10"},{name:"Samuel Eto'o",role:"Attaccante",nation:"Camerun",years:"2009–2011",number:"9"},{name:"Esteban Cambiasso",role:"Centrocampista",nation:"Argentina",years:"2004–2014",number:"19"},{name:"Christian Vieri",role:"Attaccante",nation:"Italia",years:"1999–2005",number:"32"},{name:"Giuseppe Bergomi",role:"Difensore",nation:"Italia",years:"1979–1999",number:"2"},{name:"Adriano",role:"Attaccante",nation:"Brasile",years:"2001–2009",number:"10"},{name:"Roberto Baggio",role:"Attaccante",nation:"Italia",years:"1998–2000",number:"10"}];
-  let target=players[Math.floor(Date.now()/86400000)%players.length],tries=0,done=false;
-  const norm=v=>v.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim().replace(/\\s+/g," ");
-  function render(){
-   input.dataset.tryCount=String(tries);input.dataset.solved=String(done&&norm(input.dataset.last||"")===norm(target.name));status.textContent=done?(norm(input.dataset.last||"")===norm(target.name)?"Indovinato! Era "+target.name:"Tentativi finiti. Il giocatore era "+target.name):"Tentativi rimasti: "+(5-tries);
-   const clues=[["Ruolo",target.role],["Nazionalità",target.nation],["Anni all’Inter",target.years],["Numero di maglia",target.number]];
-   hints.innerHTML=tries?clues.slice(0,Math.min(tries,4)).map((c,i)=>'<div class="data-row"><span><b>Indizio '+(i+1)+" · "+c[0]+"</b><br>"+c[1]+"</span></div>").join(""):'<p class="small">Fai un tentativo sbagliato per ricevere il primo indizio.</p>';
-   submit.disabled=done;
+document.getElementById("saveFormation").onclick=()=>{async function searchFotmobPlayer(name){
+ const url="https://www.fotmob.com/api/data/search/suggest?term="+encodeURIComponent(name)+"&lang=en";
+ const res=await fetch(url,{headers:{"Accept":"application/json"}});
+ if(!res.ok)throw new Error("Ricerca non disponibile");
+ const data=await res.json();
+ const groups=Array.isArray(data)?data:[data];
+ let found=[];
+ function scan(v){if(!v)return;if(Array.isArray(v)){v.forEach(scan);return}if(typeof v==="object"){if((v.type==="player"||v.type==="squadMember"||v.player||v.squadMember)&&v.id&&v.name)found.push(v);Object.values(v).forEach(scan)}}
+ groups.forEach(scan);
+ if(!found.length){const raw=JSON.stringify(data);const matches=[...raw.matchAll(/"id"\s*:\s*(\d+)\s*,\s*"name"\s*:\s*"([^"]+)"/g)];found=matches.map(m=>({id:m[1],name:m[2]}))}
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+ const exact=found.find(p=>norm(p.name)===norm(name));
+ const p=exact||found[0];if(!p)throw new Error("Giocatore non trovato");
+ return {id:p.id,name:p.name,team:p.teamName||p.info||""};
+}
+function extractPlayerStats(profile){
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+ const wanted={Presenze:["appearances","apps","matchesplayed","played"],Gol:["goals","scored"],Assist:["assists"],Minuti:["minutes","minsplayed"]};
+ const found={};
+ function walk(v){
+  if(!v)return;
+  if(Array.isArray(v)){v.forEach(walk);return}
+  if(typeof v!=="object")return;
+  const label=norm(v.title||v.name||v.key||v.statName||v.localizedTitle||"");
+  let value=v.value??v.displayValue??v.statValue??v.total;
+  if(value&&typeof value==="object")value=value.value??value.displayValue??value.fallback;
+  for(const [out,keys] of Object.entries(wanted)){
+   if(found[out]===undefined&&keys.some(k=>label===k||label.includes(k))&&value!==undefined&&value!==null)found[out]=String(value);
   }
-  submit.onclick=function(){
-   if(done)return;
-   const guess=input.value.trim();
-   if(!guess){status.textContent="Scrivi prima il nome di un giocatore.";return;}
-   tries++;input.dataset.last=guess;
-   if(norm(guess)===norm(target.name))done=true;else if(tries>=5)done=true;
-   render();input.value="";
-  };
-  input.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();submit.click();}};
-  reset.onclick=function(){tries=0;done=false;delete input.dataset.last;target=players[Math.floor(Math.random()*players.length)];input.value="";render();};
-  render();
- };
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script><script>
-(function(){
- function setup(){
-  var btn=document.getElementById("downloadFanCard");
-  var card=document.getElementById("fanCardPreview");
-  if(!btn||!card||btn.dataset.safeDownloadBound)return;
-  btn.dataset.safeDownloadBound="1";
-  btn.addEventListener("click",function(){
-   try{
-    var name=document.getElementById("cardName").textContent;
-    if(name==="IL TUO NOME"){alert("Prima crea la tessera.");return;}
-    var c=document.createElement("canvas");c.width=1100;c.height=620;
-    var ctx=c.getContext("2d");if(!ctx)throw new Error("Canvas non disponibile");
-    var grad=ctx.createLinearGradient(0,0,1100,620);grad.addColorStop(0,"#050b16");grad.addColorStop(1,"#0756a5");
-    ctx.fillStyle=grad;ctx.fillRect(0,0,1100,620);ctx.strokeStyle="#8bc2ff";ctx.lineWidth=12;ctx.strokeRect(22,22,1056,576);
-    ctx.fillStyle="#fff";ctx.font="bold 34px Arial";ctx.fillText("INTER CLUB · NERAZZURRI PER SEMPRE",65,95);
-    ctx.font="bold 100px Arial";ctx.fillText("I M",65,250);ctx.font="bold 68px Arial";ctx.fillText(name.toUpperCase().slice(0,22),65,365);
-    ctx.font="bold 30px Arial";ctx.fillText(document.getElementById("cardDetails").textContent,65,435);
-    ctx.font="bold 24px Arial";ctx.fillStyle="#b9dcff";ctx.fillText("UNA FEDE · UNA CITTA' · UNA SQUADRA",65,535);
-    var url=c.toDataURL("image/png");
-    var old=document.getElementById("fanCardDownloadFallback");if(old)old.remove();
-    var link=document.createElement("a");link.id="fanCardDownloadFallback";link.href=url;link.download="tessera-nerazzurra.png";link.textContent="Apri o salva la tessera";link.style.cssText="display:block;margin:14px 0;padding:14px;background:#0756a5;color:white;text-align:center;border-radius:10px;font-weight:bold";
-    btn.insertAdjacentElement("afterend",link);
-    link.click();
-   }catch(err){alert("Non riesco a creare l'immagine. Riprova in Chrome.");}
-  });
+  Object.values(v).forEach(walk);
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup);else setup();
-})();
-</script><script>
-(function(){
- function init(){
-  var make=document.getElementById("makeCard"),name=document.getElementById("fanName"),year=document.getElementById("fanYear"),player=document.getElementById("fanPlayer"),cardName=document.getElementById("cardName"),details=document.getElementById("cardDetails");
-  if(!make||!name||!year||!player||!cardName||!details)return;
-  make.type="button";
-  make.onclick=function(ev){
-   if(ev){ev.preventDefault();ev.stopPropagation();}
-   var n=name.value.trim(),y=Number(year.value),p=player.value;
-   if(!n){alert("Scrivi il tuo nome.");name.focus();return;}
-   if(!year.value||!Number.isFinite(y)||y<1908||y>2026){alert("Inserisci un anno tra 1908 e 2026.");year.focus();return;}
-   if(!p){alert("Scegli il tuo giocatore preferito.");player.focus();return;}
-   cardName.textContent=n;
-   details.textContent="INTERISTA DAL "+y+" · "+p;
-   var preview=document.getElementById("fanCardPreview");
-   if(preview)preview.scrollIntoView({behavior:"smooth",block:"center"});
-  };
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script><script>
-(function(){
- function init(){
-  var btn=document.getElementById("comparePlayers"),out=document.getElementById("compareResults");
-  if(!btn||!out||btn.dataset.compareFix)return;
-  btn.dataset.compareFix="1";btn.type="button";
-  btn.addEventListener("click",function(ev){
-   ev.preventDefault();
-   if(document.getElementById("compareA").tagName==="SELECT")return;
-   var a=(document.getElementById("compareA").value||"Giocatore A").trim();
-   var b=(document.getElementById("compareB").value||"Giocatore B").trim();
-   var rows=[["Gol","goalsA","goalsB"],["Assist","assistsA","assistsB"],["Minuti","minutesA","minutesB"],["Media voto","ratingA","ratingB"]];
-   out.innerHTML=rows.map(function(r){
-    var va=Number(document.getElementById(r[1]).value||0),vb=Number(document.getElementById(r[2]).value||0);
-    var winner=va===vb?"Pari":(va>vb?a:b);
-    return '<div class="data-row"><span><b>'+r[0]+'</b><br>'+a+': '+va+' · '+b+': '+vb+'</span><b>'+winner+'</b></div>';
-   }).join("");
-   out.scrollIntoView({behavior:"smooth",block:"nearest"});
-  });
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script>
-<script>
-(function(){
-const $=id=>document.getElementById(id);
-function downloadCanvas(canvas,name){
- const url=canvas.toDataURL("image/png"),a=document.createElement("a");
- a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ walk(profile.statSeasons||profile);
+ return Object.fromEntries(Object.keys(wanted).map(k=>[k,found[k]??"N/D"]));
 }
-function canvasBase(title,subtitle){
- const c=document.createElement("canvas");c.width=1200;c.height=900;
- const x=c.getContext("2d");const g=x.createLinearGradient(0,0,1200,900);
- g.addColorStop(0,"#050b16");g.addColorStop(1,"#0756a5");
- x.fillStyle=g;x.fillRect(0,0,1200,900);x.strokeStyle="#8bc2ff";x.lineWidth=10;x.strokeRect(22,22,1156,856);
- x.fillStyle="#fff";x.textAlign="center";x.font="bold 48px Arial";x.fillText(title,600,100);
- x.fillStyle="#b9dcff";x.font="bold 26px Arial";x.fillText(subtitle,600,150);
- return [c,x];
+async function loadPlayer(inputId,statsId){
+ const name=$(inputId).value.trim();if(!name)throw new Error("Scrivi il nome del giocatore");
+ const suggestion=await searchFotmobPlayer(name);
+ const res=await fetch("https://www.fotmob.com/api/data/playerData?id="+encodeURIComponent(suggestion.id),{headers:{"Accept":"application/json"}});
+ if(!res.ok)throw new Error("Statistiche non disponibili per questo giocatore");
+ const profile=await res.json();
+ const stats=extractPlayerStats(profile);
+ const team=profile.primaryTeam?.teamName||suggestion.team||"Squadra non indicata";
+ const position=profile.position||profile.role||"Ruolo non indicato";
+ $(statsId).innerHTML='<div class="data-row"><span><b>'+String(profile.name||suggestion.name).replace(/[&<>"]/g,"")+'</b><br><small>'+String(team).replace(/[&<>"]/g,"")+' · '+String(position).replace(/[&<>"]/g,"")+'</small></span><b>Profilo trovato</b></div>'+Object.entries(stats).map(([k,v])=>'<div class="data-row"><span>'+k+'</span><b>'+String(v).replace(/[&<>"]/g,"")+'</b></div>').join("");
+ return {name:profile.name||suggestion.name,stats};
 }
-$("exportFormation").onclick=async()=>{
- const players=[...document.querySelectorAll("[data-player]")].map(e=>e.value.trim());
- const name=$("formationName").value.trim()||"La mia formazione";
- if(!players.some(Boolean)){alert("Inserisci almeno un titolare prima di esportare.");return}
- const [c,x]=canvasBase("NERAZZURRI PER SEMPRE",name+" · "+$("formationModule").value);
- x.fillStyle="#167044";x.fillRect(95,200,1010,610);x.strokeStyle="#e6fff0";x.lineWidth=5;x.strokeRect(115,220,970,570);
- x.beginPath();x.moveTo(600,220);x.lineTo(600,790);x.stroke();x.beginPath();x.arc(600,505,95,0,Math.PI*2);x.stroke();
- const positions=[[900,330],[900,650],[690,270],[600,430],[600,570],[450,430],[450,650],[300,300],[300,505],[300,700],[140,505]];
- players.forEach((p,i)=>{const [px,py]=positions[i];x.fillStyle="#071326";x.beginPath();x.arc(px,py,35,0,Math.PI*2);x.fill();x.strokeStyle="#fff";x.lineWidth=3;x.stroke();x.fillStyle="#fff";x.font="bold 18px Arial";x.textAlign="center";x.fillText((p||"—").slice(0,15),px,py+58)});
- x.fillStyle="#fff";x.font="bold 24px Arial";x.fillText("FORZA INTER",600,850);
- try{const blob=await new Promise(res=>c.toBlob(res,"image/png"));const file=new File([blob],"formazione-inter.png",{type:"image/png"});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"La mia formazione nerazzurra"});return}}catch(e){}
- downloadCanvas(c,"formazione-inter.png");
+$("comparePlayers").onclick=async()=>{
+ const button=$("comparePlayers"),status=$("compareStatus"),out=$("compareResults");
+ button.disabled=true;button.textContent="Ricerca in corso…";out.innerHTML="";
+ $("compareStatsA").innerHTML="";$("compareStatsB").innerHTML="";
+ status.textContent="Ricerca dei profili e delle statistiche su FotMob…";
+ try{
+  const [a,b]=await Promise.all([loadPlayer("compareA","compareStatsA"),loadPlayer("compareB","compareStatsB")]);
+  const keys=["Presenze","Gol","Assist","Minuti"];
+  out.innerHTML=keys.map(k=>{const av=a.stats[k],bv=b.stats[k],an=Number(av),bn=Number(bv),winner=Number.isFinite(an)&&Number.isFinite(bn)?(an===bn?"Pari":an>bn?a.name:b.name):"Confronto non disponibile";return '<div class="data-row"><span><b>'+k+'</b><br>'+a.name+': '+av+' · '+b.name+': '+bv+'</span><b>'+winner+'</b></div>'}).join("");
+  status.textContent="Dati recuperati da FotMob. Alcune statistiche potrebbero non essere disponibili per tutti i campionati.";
+ }catch(e){status.textContent=e.message+". Se il browser blocca la richiesta, apri FotMob dal link qui sopra."}
+ finally{button.disabled=false;button.textContent="Cerca e confronta"}
 };
-$("shareRatings").onclick=$("downloadRatings").onclick=()=>{
- const a=npsStore.get("ratings");
- if(!a.length){$("ratingsStatus").textContent="Inserisci almeno un voto prima di creare la cartolina.";return}
- const match=a[0].match,[c,x]=canvasBase("PAGELLE NERAZZURRE",match+" · I voti dei tifosi");
- x.textAlign="left";x.font="bold 30px Arial";
- a.filter(v=>v.match===match).slice(0,15).forEach((v,i)=>{const y=235+i*43;x.fillStyle="#fff";x.fillText(v.player.slice(0,28),150,y);x.textAlign="right";x.fillStyle="#8fc4ff";x.fillText(v.value+"/10",1040,y);x.textAlign="left"});
- x.textAlign="center";x.fillStyle="#b9dcff";x.font="bold 22px Arial";x.fillText("NERAZZURRI PER SEMPRE",600,835);
- if($("shareRatings").dataset.action==="share"&&navigator.share){c.toBlob(async b=>{if(!b)return;const f=new File([b],"pagelle-inter.png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"Le mie pagelle nerazzurre"});else downloadCanvas(c,"pagelle-inter.png")}catch(e){} });}
- else downloadCanvas(c,"pagelle-inter.png");
- $("ratingsStatus").textContent="Cartolina pronta";
-};
-$("shareRatings").dataset.action="share";
-$("shareWordle").onclick=async()=>{
- const st=$("wordStatus").textContent,field=$("wordGuess");
- const used=Number(field.dataset.tryCount||0),solved=field.dataset.solved==="true";
- const squares=Array.from({length:used},(_,i)=>solved&&i===used-1?"🟦":"⬛").join("")+Array.from({length:5-used},()=>"⬜").join("");
- const result="Wordle nerazzurro\n"+(solved?used+"/5":"X/5")+"\n"+squares;
- try{await navigator.clipboard.writeText(result);$("wordShareStatus").textContent="Risultato copiato negli appunti";}catch(e){$("wordShareStatus").textContent=result;}
-};
-const fixtures=[["Inter – Sassuolo","2027-01-03T12:30:00+01:00"],["Lazio – Inter","2027-01-06T20:45:00+01:00"],["Inter – Juventus","2027-01-10T20:45:00+01:00"],["Parma – Inter","2027-01-15T18:30:00+01:00"],["Inter – Liverpool","2027-01-19T21:00:00+01:00"],["Inter – Venezia","2027-01-23T18:00:00+01:00"],["Slovan Bratislava – Inter","2027-01-27T21:00:00+01:00"]];const countdown=()=>{const el=$("nextMatchCountdown");if(!el)return;const now=Date.now(),next=fixtures.find(f=>new Date(f[1]).getTime()>now);if(!next){el.textContent="Nessuna prossima partita in calendario";return}const d=new Date(next[1]).getTime()-now,days=Math.floor(d/86400000),hours=Math.floor(d%86400000/3600000),mins=Math.floor(d%3600000/60000);el.textContent="⏳ "+next[0]+" · mancano "+days+" giorni, "+hours+" ore e "+mins+" minuti";};
-countdown();setInterval(countdown,1000);
-const toggle=$("themeToggle");
-function setTheme(light){document.body.classList.toggle("light-theme",light);toggle.textContent=light?"🌙 Tema scuro":"☀️ Tema chiaro";try{localStorage.setItem("nps-theme",light?"light":"dark")}catch(e){}}
-const style=document.createElement("style");style.textContent="body.light-theme{background:#edf5ff;color:#10243d}body.light-theme header{background:#e8f2ffed}body.light-theme .card,body.light-theme .event,body.light-theme .data-row{background:#fff;color:#10243d;border-color:#b9cde3}body.light-theme .card p,body.light-theme .small{color:#52657d}body.light-theme .field-grid input,body.light-theme .field-grid select,body.light-theme .compare-stat,body.light-theme .compare-input{background:#fff;color:#10243d;border-color:#9bb4d1}body.light-theme .pitch-slot{background:#10243ddd}body.light-theme footer{color:#52657d}";document.head.appendChild(style);
-let light=false;try{light=localStorage.getItem("nps-theme")==="light"}catch(e){}setTheme(light);toggle.onclick=()=>setTheme(!document.body.classList.contains("light-theme"));
-})();
-</script>
-
-<script>
-(function(){
-const $=id=>document.getElementById(id);
-const players=[
-["Nicolò Barella",15,4,3,1220],["Manuel Akanji",15,0,1,1204],["Federico Dimarco",16,0,5,1040],["Marcus Thuram",14,10,3,1000],["Josep Martínez",11,0,0,990],["Alessandro Bastoni",12,1,0,924],["Pio Esposito",16,9,2,887],["Carlos Augusto",12,2,2,864],["Andy Diouf",13,0,5,843],["Yann-Aurel Bisseck",11,1,0,842],["Petar Sučić",14,3,0,824],["Piotr Zieliński",12,2,2,711],["Lautaro Martínez",10,7,5,659],["Hakan Çalhanoğlu",10,3,0,518],["Djed Spence",8,0,1,511],["Benjamin Pavard",7,0,0,468],["Ivan Provedel",5,0,0,450],["Henrikh Mkhitaryan",9,0,1,436],["Curtis Jones",9,0,1,352],["John Stones",6,0,0,310],["Ange-Yoan Bonny",13,3,0,286],["Aleksandar Stanković",7,0,0,261],["Luis Henrique",7,1,0,223],["Matteo Lavelli",2,0,0,12],["Leonardo Bovio",1,0,0,5]
-];
-function fillSelect(id){const el=$(id);if(!el)return;el.innerHTML=players.map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join("");}
-fillSelect("compareA");fillSelect("compareB");if($("compareB"))$("compareB").selectedIndex=1;
-function showPlayer(which){const p=players[Number($(which).value)],out=$("compareStats"+which.slice(-1));if(!p||!out)return;out.innerHTML=[["Presenze",p[1]],["Gol",p[2]],["Assist",p[3]],["Minuti",p[4]]].map(v=>'<div class="data-row"><span>'+v[0]+'</span><b>'+v[1]+'</b></div>').join("");}
-["compareA","compareB"].forEach(id=>{if($(id))$(id).addEventListener("change",()=>showPlayer(id));showPlayer(id)});
-if($("comparePlayers"))$("comparePlayers").onclick=()=>{const a=players[Number($("compareA").value)],b=players[Number($("compareB").value)];$("compareResults").innerHTML=[["Presenze",1],["Gol",2],["Assist",3],["Minuti",4]].map(([label,i])=>'<div class="data-row"><span><b>'+label+'</b><br>'+a[0]+': '+a[i]+' · '+b[0]+': '+b[i]+'</span><b>'+(a[i]===b[i]?"Pari":a[i]>b[i]?a[0]:b[0])+'</b></div>').join("");};
 const nav=$("navToggle"),links=$("mainLinks");if(nav&&links){nav.onclick=()=>{const open=links.classList.toggle("open");nav.setAttribute("aria-expanded",String(open));nav.textContent=open?"✕ Chiudi":"☰ Menu";};links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");nav.setAttribute("aria-expanded","false");nav.textContent="☰ Menu";}));}
 if($("findClubMap"))$("findClubMap").onclick=()=>{const city=$("clubCity").value.trim();if(!city){$("clubCity").focus();return;}window.open("https://www.google.com/maps/search/"+encodeURIComponent("Inter Club bar pub dove vedere Inter "+city),"_blank","noopener");};
 const memories={
