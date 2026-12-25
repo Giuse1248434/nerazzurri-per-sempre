@@ -147,7 +147,7 @@ function sportRows(data,kind){
  return rows;
 }
 async function sportScoreList(kind){
- const url="https://sportscore.com/api/widget/topscorers/?sport=football&slug="+SPORTScore_LEAGUE+"&limit=50&stat="+kind;
+ const url="https://sportscore.com/api/v1/topscorers/?sport=football&slug="+SPORTScore_LEAGUE+"&limit=50&stat="+kind;
  const response=await fetch(url,{headers:{"Accept":"application/json"}});
  if(!response.ok)throw new Error("SportScore HTTP "+response.status);
  const data=await response.json();
