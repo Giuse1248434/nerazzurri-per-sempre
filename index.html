@@ -96,50 +96,85 @@ document.getElementById("addTransfer").onclick=()=>{const player=document.getEle
 function renderScorers(){const el=document.getElementById("scorersList"),a=npsStore.get("scorers").sort((x,y)=>y.goals-x.goals||y.assists-x.assists);el.innerHTML=a.length?a.map((x,i)=>'<div class="data-row"><div><b>'+(i+1)+'. '+npsEsc(x.player)+'</b><br><small>'+x.assists+' assist</small></div><b>'+x.goals+' gol</b></div>').join(""):'<p class="small">Inserisci i primi marcatori.</p>'}
 document.getElementById("addScorer").onclick=()=>{const player=document.getElementById("scorerPlayer").value.trim(),goals=Number(document.getElementById("scorerGoals").value),assists=Number(document.getElementById("scorerAssists").value||0);if(!player||!Number.isInteger(goals)||goals<0||!Number.isInteger(assists)||assists<0){alert("Inserisci un nome e statistiche valide.");return}const a=npsStore.get("scorers"),i=a.findIndex(x=>x.player.toLowerCase()===player.toLowerCase());if(i>=0)a[i]={player,goals,assists};else a.push({player,goals,assists});npsStore.set("scorers",a);document.getElementById("scorerPlayer").value="";document.getElementById("scorerGoals").value="";document.getElementById("scorerAssists").value="";renderScorers()};
 function loadFormation(){const f=npsStore.get("formation")[0];if(!f)return;document.getElementById("formationName").value=f.name||"";document.getElementById("formationModule").value=f.module||"3-5-2";document.querySelectorAll("[data-player]").forEach(el=>el.value=f.players[Number(el.dataset.player)]||"")}
-document.getElementById("saveFormation").onclick=()=>{async function searchFotmobPlayer(name){
- const url="https://www.fotmob.com/api/data/search/suggest?term="+encodeURIComponent(name)+"&lang=en";
- const res=await fetch(url,{headers:{"Accept":"application/json"}});
- if(!res.ok)throw new Error("Ricerca non disponibile");
- const data=await res.json();
- const groups=Array.isArray(data)?data:[data];
+document.getElementById("saveFormation").onclick=()=>{async function fetchFotmobJson(url){
+ const attempts=[
+  ()=>fetch(url,{headers:{"Accept":"application/json"}}),
+  ()=>fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url),{headers:{"Accept":"application/json"}})
+ ];
+ let lastError;
+ for(const attempt of attempts){
+  try{
+   const res=await attempt();
+   if(!res.ok)throw new Error("HTTP "+res.status);
+   const type=res.headers.get("content-type")||"";
+   const body=await res.text();
+   if(type.includes("text/html")||/^\\s*<!doctype html/i.test(body))throw new Error("Risposta non JSON");
+   return JSON.parse(body);
+  }catch(e){lastError=e;}
+ }
+ throw new Error("FotMob non raggiungibile dal browser ("+(lastError?.message||"errore di rete")+")");
+}
+async function searchFotmobPlayer(name){
+ const url="https://apigw.fotmob.com/searchapi/suggest?term="+encodeURIComponent(name)+"&lang=en";
+ const data=await fetchFotmobJson(url);
  let found=[];
- function scan(v){if(!v)return;if(Array.isArray(v)){v.forEach(scan);return}if(typeof v==="object"){if((v.type==="player"||v.type==="squadMember"||v.player||v.squadMember)&&v.id&&v.name)found.push(v);Object.values(v).forEach(scan)}}
- groups.forEach(scan);
- if(!found.length){const raw=JSON.stringify(data);const matches=[...raw.matchAll(/"id"\s*:\s*(\d+)\s*,\s*"name"\s*:\s*"([^"]+)"/g)];found=matches.map(m=>({id:m[1],name:m[2]}))}
- const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
- const exact=found.find(p=>norm(p.name)===norm(name));
- const p=exact||found[0];if(!p)throw new Error("Giocatore non trovato");
+ function scan(v){
+  if(!v)return;
+  if(Array.isArray(v)){v.forEach(scan);return;}
+  if(typeof v!=="object")return;
+  if(v.payload&&typeof v.payload==="object"){
+   const p=v.payload;
+   if(p.id&&p.name)found.push({id:p.id,name:p.name,teamName:p.teamName||p.info||""});
+  }
+  if(v.id&&v.name&&(v.type==="player"||v.type==="squadMember"||v.type==="playerSuggest"))found.push(v);
+  Object.values(v).forEach(scan);
+ }
+ scan(data);
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim();
+ const players=found.filter(p=>p.id&&p.name);
+ const exact=players.find(p=>norm(p.name)===norm(name));
+ const partial=players.find(p=>norm(p.name).includes(norm(name)));
+ const p=exact||partial||players[0];
+ if(!p)throw new Error("Nessun giocatore trovato con questo nome");
  return {id:p.id,name:p.name,team:p.teamName||p.info||""};
 }
 function extractPlayerStats(profile){
- const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
  const wanted={Presenze:["appearances","apps","matchesplayed","played"],Gol:["goals","scored"],Assist:["assists"],Minuti:["minutes","minsplayed"]};
  const found={};
  function walk(v){
-  if(!v)return;
-  if(Array.isArray(v)){v.forEach(walk);return}
+  if(v==null)return;
+  if(typeof v==="string"){
+   const t=v.trim();
+   if((t.startsWith("[")&&t.endsWith("]"))||(t.startsWith("{")&&t.endsWith("}"))){try{walk(JSON.parse(t));}catch{}}
+   return;
+  }
+  if(Array.isArray(v)){v.forEach(walk);return;}
   if(typeof v!=="object")return;
-  const label=norm(v.title||v.name||v.key||v.statName||v.localizedTitle||"");
+  const label=norm(v.title||v.name||v.key||v.statName||v.localizedTitle||v.label||"");
   let value=v.value??v.displayValue??v.statValue??v.total;
   if(value&&typeof value==="object")value=value.value??value.displayValue??value.fallback;
   for(const [out,keys] of Object.entries(wanted)){
    if(found[out]===undefined&&keys.some(k=>label===k||label.includes(k))&&value!==undefined&&value!==null)found[out]=String(value);
-   if(found[out]===undefined){const direct=Object.keys(v).find(key=>keys.includes(norm(key))&&v[key]!==null&&typeof v[key]!=="object");if(direct)found[out]=String(v[direct]);}
+   if(found[out]===undefined){
+    const direct=Object.keys(v).find(key=>keys.includes(norm(key))&&v[key]!==null&&typeof v[key]!=="object");
+    if(direct)found[out]=String(v[direct]);
+   }
   }
   Object.values(v).forEach(walk);
  }
- walk(profile.statSeasons||profile);
+ walk(profile.statSeasons||profile.stat_seasons||profile);
  return Object.fromEntries(Object.keys(wanted).map(k=>[k,found[k]??"N/D"]));
 }
 async function loadPlayer(inputId,statsId){
- const name=$(inputId).value.trim();if(!name)throw new Error("Scrivi il nome del giocatore");
+ const name=$(inputId).value.trim();
+ if(!name)throw new Error("Scrivi il nome del giocatore");
  const suggestion=await searchFotmobPlayer(name);
- const res=await fetch("https://www.fotmob.com/api/data/playerData?id="+encodeURIComponent(suggestion.id),{headers:{"Accept":"application/json"}});
- if(!res.ok)throw new Error("Statistiche non disponibili per questo giocatore");
- const profile=await res.json();
+ const url="https://www.fotmob.com/api/data/playerData?id="+encodeURIComponent(suggestion.id);
+ const profile=await fetchFotmobJson(url);
  const stats=extractPlayerStats(profile);
- const team=profile.primaryTeam?.teamName||suggestion.team||"Squadra non indicata";
- const position=profile.position||profile.role||"Ruolo non indicato";
+ const team=profile.primaryTeam?.teamName||profile.primaryTeam?.name||suggestion.team||"Squadra non indicata";
+ const position=profile.position?.label||profile.position||profile.role||"Ruolo non indicato";
  $(statsId).innerHTML='<div class="data-row"><span><b>'+String(profile.name||suggestion.name).replace(/[&<>"]/g,"")+'</b><br><small>'+String(team).replace(/[&<>"]/g,"")+' · '+String(position).replace(/[&<>"]/g,"")+'</small></span><b>Profilo trovato</b></div>'+Object.entries(stats).map(([k,v])=>'<div class="data-row"><span>'+k+'</span><b>'+String(v).replace(/[&<>"]/g,"")+'</b></div>').join("");
  return {name:profile.name||suggestion.name,stats};
 }
@@ -152,9 +187,9 @@ $("comparePlayers").onclick=async()=>{
   const [a,b]=await Promise.all([loadPlayer("compareA","compareStatsA"),loadPlayer("compareB","compareStatsB")]);
   const keys=["Presenze","Gol","Assist","Minuti"];
   out.innerHTML=keys.map(k=>{const av=a.stats[k],bv=b.stats[k],an=Number(av),bn=Number(bv),winner=Number.isFinite(an)&&Number.isFinite(bn)?(an===bn?"Pari":an>bn?a.name:b.name):"Confronto non disponibile";return '<div class="data-row"><span><b>'+k+'</b><br>'+a.name+': '+av+' · '+b.name+': '+bv+'</span><b>'+winner+'</b></div>'}).join("");
-  status.textContent="Dati recuperati da FotMob. Alcune statistiche potrebbero non essere disponibili per tutti i campionati.";
- }catch(e){status.textContent=e.message+". Se il browser blocca la richiesta, apri FotMob dal link qui sopra."}
- finally{button.disabled=false;button.textContent="Cerca e confronta"}
+  status.textContent="Profili caricati da FotMob. N/D indica una statistica non fornita dal servizio.";
+ }catch(e){status.textContent=e.message+" · Riprova tra poco oppure verifica i nomi inseriti.";}
+ finally{button.disabled=false;button.textContent="Cerca e confronta";}
 };
 const nav=$("navToggle"),links=$("mainLinks");if(nav&&links){nav.onclick=()=>{const open=links.classList.toggle("open");nav.setAttribute("aria-expanded",String(open));nav.textContent=open?"✕ Chiudi":"☰ Menu";};links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");nav.setAttribute("aria-expanded","false");nav.textContent="☰ Menu";}));}
 if($("findClubMap"))$("findClubMap").onclick=()=>{const city=$("clubCity").value.trim();if(!city){$("clubCity").focus();return;}window.open("https://www.google.com/maps/search/"+encodeURIComponent("Inter Club bar pub dove vedere Inter "+city),"_blank","noopener");};
