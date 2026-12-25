@@ -164,7 +164,7 @@ async function loadSportPlayer(inputId,statsId,all){
  if(!name)throw new Error("Scrivi il nome del giocatore");
  const goals=sportFind(all.goals,name),assists=sportFind(all.assists,name);
  const actualName=goals?.name||assists?.name||name;
- const stats={Gol:goals?goals.value:"Fuori dalla top 50",Assist:assists?assists.value:"Fuori dalla top 50"};
+ const stats={Gol:goals?goals.value:"Fuori dalla top 50",Assist:all.assists.length?(assists?assists.value:"Fuori dalla top 50"):"Dato non disponibile"};
  $(statsId).innerHTML='<div class="data-row"><span><b>'+actualName.replace(/[&<>"]/g,"")+'</b><br><small>Serie A · classifica attuale</small></span><b>Ricerca completata</b></div>'+Object.entries(stats).map(([k,v])=>'<div class="data-row"><span>'+k+'</span><b>'+String(v).replace(/[&<>"]/g,"")+'</b></div>').join("");
  return {name:actualName,stats};
 }
@@ -177,7 +177,9 @@ $("comparePlayers").onclick=async()=>{
  $("compareStatsA").innerHTML="";$("compareStatsB").innerHTML="";
  status.textContent="Caricamento classifiche marcatori e assist Serie A…";
  try{
-  const [goals,assists]=await Promise.all([sportScoreList("goals"),sportScoreList("assists")]);
+  const goals=await sportScoreList("goals");
+  let assists=[],assistsAvailable=true;
+  try{assists=await sportScoreList("assists");}catch(e){assistsAvailable=false;}
   const all={goals,assists};
   const [a,b]=await Promise.all([loadSportPlayer("compareA","compareStatsA",all),loadSportPlayer("compareB","compareStatsB",all)]);
   const keys=["Gol","Assist"];
@@ -186,7 +188,9 @@ $("comparePlayers").onclick=async()=>{
    const winner=an===null||bn===null?"Confronto non disponibile":an===bn?"Pari":an>bn?a.name:b.name;
    return '<div class="data-row"><span><b>'+k+'</b><br>'+a.name+': '+av+' · '+b.name+': '+bv+'</span><b>'+winner+'</b></div>';
   }).join("");
-  status.textContent="Dati caricati da SportScore. Il confronto usa le classifiche della Serie A: chi è fuori dalla top 50 non viene indicato come zero.";
+  status.textContent=assistsAvailable
+   ?"Dati caricati da SportScore. Il confronto usa le classifiche della Serie A: chi è fuori dalla top 50 non viene indicato come zero."
+   :"Gol caricati da SportScore. La classifica assist non è disponibile al momento: il confronto dei gol resta valido.";
  }catch(e){status.textContent="SportScore non ha restituito i dati: "+(e.message||"errore di rete")+". Riprova tra poco.";}
  finally{button.disabled=false;button.textContent="Cerca e confronta";}
 };
