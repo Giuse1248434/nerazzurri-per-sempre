@@ -149,12 +149,12 @@ async function sportScoreList(kind){
  for(const payload of payloads){
   const players=Array.isArray(payload.players)?payload.players:[];
   for(const player of players){
-   if(!Array.isArray(player.stats))continue;
+   const playerStats=Array.isArray(player.stats)?player.stats:[];
    const aliases=[player.displayName,[player.mediaFirstName,player.mediaLastName].filter(Boolean).join(" "),player.shortName,player.shirtName].filter(Boolean).map(String);
    const name=aliases[0]||"";
    if(!name)continue;
    let raw=null;
-   for(const stat of player.stats){if(statIds.includes(stat.statsId)){raw=sportNum(stat.statsValue);if(raw!==null)break;}}
+   for(const stat of playerStats){if(statIds.includes(stat.statsId)){raw=sportNum(stat.statsValue);if(raw!==null)break;}}
    const id=String(player.playerId||player.id||name);
    if(!seen.has(id)){seen.add(id);rows.push({name:String(name),aliases,value:raw});}
   }
