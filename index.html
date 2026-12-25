@@ -162,4 +162,24 @@ document.getElementById("comparePlayers").onclick=()=>{const a=document.getEleme
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup);else setup();
 })();
+</script><script>
+(function(){
+ function init(){
+  var make=document.getElementById("makeCard"),name=document.getElementById("fanName"),year=document.getElementById("fanYear"),player=document.getElementById("fanPlayer"),cardName=document.getElementById("cardName"),details=document.getElementById("cardDetails");
+  if(!make||!name||!year||!player||!cardName||!details)return;
+  make.type="button";
+  make.onclick=function(ev){
+   if(ev){ev.preventDefault();ev.stopPropagation();}
+   var n=name.value.trim(),y=Number(year.value),p=player.value;
+   if(!n){alert("Scrivi il tuo nome.");name.focus();return;}
+   if(!year.value||!Number.isFinite(y)||y<1908||y>2026){alert("Inserisci un anno tra 1908 e 2026.");year.focus();return;}
+   if(!p){alert("Scegli il tuo giocatore preferito.");player.focus();return;}
+   cardName.textContent=n;
+   details.textContent="INTERISTA DAL "+y+" · "+p;
+   var preview=document.getElementById("fanCardPreview");
+   if(preview)preview.scrollIntoView({behavior:"smooth",block:"center"});
+  };
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
 </script></body></html>
