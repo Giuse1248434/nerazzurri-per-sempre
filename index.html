@@ -78,6 +78,25 @@ section{padding:42px 0}.heading{margin-bottom:19px}.heading h2{font-size:clamp(2
 <section><div class="card"><h2>Segui l'Inter</h2><p>Notizie, calendario, risultati e rosa aggiornati sui canali ufficiali.</p><a class="btn" href="https://www.inter.it/" target="_blank" rel="noopener">Sito ufficiale ↗</a><a class="btn alt" href="https://www.youtube.com/@inter" target="_blank" rel="noopener">YouTube ↗</a><a class="btn alt" href="https://www.instagram.com/inter/" target="_blank" rel="noopener">Instagram ↗</a></div></section>
 </div></main><footer><div class="wrap">NERAZZURRI PER SEMPRE · Fan site indipendente, non ufficiale e non affiliato a FC Internazionale Milano. Forza Inter! 🖤💙</div></footer>
 <script>
+/* Render indipendente delle sezioni storiche: non dipende dal resto dello script del sito. */
+(function(){
+ const memories={
+  "12-26":["26 dicembre 1971","A Firenze l’Inter di Giovanni Invernizzi pareggia 0-0 contro la Fiorentina nella 11ª giornata di Serie A. Una partita combattuta, con i nerazzurri ancora in corsa per il vertice."],
+  "12-25":["25 dicembre 1927","L’Inter batte il Verona 4-1 nella Divisione Nazionale. Segnano Giuseppe Meazza e Fulvio Bernardini."],
+  "12-24":["24 dicembre 1966","L’Inter affronta il Cagliari in una partita di campionato disputata alla vigilia di Natale."],
+  "5-22":["22 maggio 2010","L’Inter conquista la Champions League a Madrid e completa il Triplete."],
+  "5-27":["27 maggio 1964","L’Inter conquista la sua prima Coppa dei Campioni battendo il Real Madrid a Vienna."],
+  "3-9":["9 marzo 1908","A Milano nasce il Football Club Internazionale."]
+ };
+ const d=new Date(),key=(d.getMonth()+1)+"-"+d.getDate(),entry=memories[key];
+ const title=document.getElementById("todayInterTitle"),body=document.getElementById("todayInterText");
+ if(title&&body){title.textContent=entry?entry[0]:"La storia nerazzurra del "+d.toLocaleDateString("it-IT",{day:"numeric",month:"long"});body.textContent=entry?entry[1]:"Non abbiamo ancora inserito una ricorrenza verificata per questa data. L’archivio viene aggiornato con nuovi eventi storici.";}
+ const captains=[["Hernst Marktl","1909"],["Virgilio Fossati","1909–1915"],["Ermanno Aebi","1915–1922"],["Leopoldo Conti","1922–1931"],["Giuseppe Meazza","1931–1940"],["Attilio Demaría","1940–1943"],["Aldo Campatelli","1943–1950"],["Attilio Giovannini","1950–1954"],["Gino Armano","1954–1956"],["Giovanni Giacomazzi","1956–1957"],["Giovanni Invernizzi","1957–1958"],["Antonio Angelillo","1958–1961"],["Bruno Bolchi","1961–1962"],["Armando Picchi","1962–1967"],["Mario Corso","1967–1970"],["Sandro Mazzola","1970–1977"],["Giacinto Facchetti","1977–1978"],["Graziano Bini","1978–1985"],["Alessandro Altobelli","1985–1988"],["Giuseppe Baresi","1988–1992"],["Giuseppe Bergomi","1992–1999"],["Ronaldo","1999–2001"],["Javier Zanetti","2001–2014"],["Andrea Ranocchia","2014–2015"],["Mauro Icardi","2015–2019"],["Samir Handanovič","2019–2023"],["Lautaro Martínez","2023–oggi"]];
+ const timeline=document.getElementById("captainsTimeline");
+ if(timeline)timeline.innerHTML=captains.map((p,i)=>'<div class="event"><b>'+(i+1)+'. '+p[0]+'</b><br><span>'+p[1]+'</span></div>').join("");
+})();
+</script>
+<script>
 const $=id=>document.getElementById(id);
 const qs=[["In quale anno è nata l'Inter?",["1908","1920","1899"],"1908","L'Inter è nata a Milano il 9 marzo 1908."],["In quale anno è arrivato il Triplete?",["2006","2010","2015"],"2010","Nel 2010 l'Inter ha vinto Serie A, Coppa Italia e Champions League."],["Come viene soprannominato Javier Zanetti?",["Il Capitano","Il Fenomeno","Il Divin Codino"],"Il Capitano","Zanetti è una delle bandiere nerazzurre."],["Quante Champions League ha vinto l'Inter?",["2","3","5"],"3","I successi sono arrivati nel 1964, 1965 e 2010."]];
 let qi=0;function draw(){const x=qs[qi];document.getElementById("question").textContent=x[0];const a=document.getElementById("answers");a.innerHTML="";x[1].forEach(v=>{const b=document.createElement("button");b.textContent=v;b.onclick=()=>document.getElementById("result").textContent=(v===x[2]?"Esatto! ":"Non proprio. ")+x[3];a.appendChild(b)});document.getElementById("result").textContent="Scegli una risposta!"}document.getElementById("next").onclick=()=>{qi=(qi+1)%qs.length;draw()};draw();
