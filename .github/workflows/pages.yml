@@ -32,3 +32,5 @@ jobs:
       - name: Pubblica il sito
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Pubblicazione Pages automatica su ogni aggiornamento di main.
