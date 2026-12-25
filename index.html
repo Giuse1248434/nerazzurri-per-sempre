@@ -118,41 +118,45 @@ function renderScorers(){const el=document.getElementById("scorersList"),a=npsSt
 document.getElementById("addScorer").onclick=()=>{const player=document.getElementById("scorerPlayer").value.trim(),goals=Number(document.getElementById("scorerGoals").value),assists=Number(document.getElementById("scorerAssists").value||0);if(!player||!Number.isInteger(goals)||goals<0||!Number.isInteger(assists)||assists<0){alert("Inserisci un nome e statistiche valide.");return}const a=npsStore.get("scorers"),i=a.findIndex(x=>x.player.toLowerCase()===player.toLowerCase());if(i>=0)a[i]={player,goals,assists};else a.push({player,goals,assists});npsStore.set("scorers",a);document.getElementById("scorerPlayer").value="";document.getElementById("scorerGoals").value="";document.getElementById("scorerAssists").value="";renderScorers()};
 function loadFormation(){const f=npsStore.get("formation")[0];if(!f)return;document.getElementById("formationName").value=f.name||"";document.getElementById("formationModule").value=f.module||"3-5-2";document.querySelectorAll("[data-player]").forEach(el=>el.value=f.players[Number(el.dataset.player)]||"")}
 document.getElementById("saveFormation").onclick=()=>{const name=document.getElementById("formationName").value.trim(),module=document.getElementById("formationModule").value,players=Array.from(document.querySelectorAll("[data-player]")).map(el=>el.value.trim());if(!name){alert("Inserisci un nome per la formazione.");return}npsStore.set("formation",[{name,module,players}]);alert("Formazione salvata!");};
-const SPORTScore_LEAGUE="italian-serie-a";
-function sportNorm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+const SERIEA_API="https://api-sdp.legaseriea.it/v1/serie-a/football";
+function sportNorm(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
 function sportNum(v){
  if(typeof v==="number"&&Number.isFinite(v))return v;
- if(typeof v==="string"){const m=v.replace(/,/g,".").match(/-?\d+(?:\.\d+)?/);if(m)return Number(m[0]);}
+ if(typeof v==="string"){const m=v.replace(/,/g,".").match(/-?\\d+(?:\\.\\d+)?/);if(m)return Number(m[0]);}
  return null;
 }
-function sportRows(data,kind){
- const rows=[],seen=new Set(),statKeys=kind==="goals"?["goals","goal","totalgoals","goalscored","value","total"]:["assists","assist","totalassists","value","total"];
- function walk(v){
-  if(!v)return;
-  if(Array.isArray(v)){v.forEach(walk);return;}
-  if(typeof v!=="object")return;
-  const playerObj=v.player||v.athlete||v.squadMember||v.participant||{};
-  const name=v.playerName||v.name||v.localizedName||playerObj.name||playerObj.localizedName||"";
-  let raw=null;
-  for(const key of statKeys){if(v[key]!==undefined&&v[key]!==null){raw=v[key];break;}}
-  if(raw&&typeof raw==="object")raw=raw.value??raw.total??raw.displayValue;
-  const value=sportNum(raw);
-  if(name&&value!==null){
-   const id=String(v.playerId||playerObj.id||name);
-   if(!seen.has(id)){seen.add(id);rows.push({name:String(name),value});}
-  }
-  Object.values(v).forEach(walk);
- }
- walk(data);
- return rows;
+async function serieAJson(path){
+ const response=await fetch(SERIEA_API+path,{headers:{"Accept":"application/json"}});
+ if(!response.ok)throw new Error("Lega Serie A HTTP "+response.status);
+ return response.json();
+}
+function serieAWalk(value,fn){
+ if(!value||typeof value!=="object")return;
+ if(Array.isArray(value)){value.forEach(v=>serieAWalk(v,fn));return;}
+ fn(value);Object.values(value).forEach(v=>serieAWalk(v,fn));
 }
 async function sportScoreList(kind){
- const url="https://sportscore.com/api/v1/topscorers/?sport=football&slug="+SPORTScore_LEAGUE+"&limit=50&stat="+kind;
- const response=await fetch(url,{headers:{"Accept":"application/json"}});
- if(!response.ok)throw new Error("SportScore HTTP "+response.status);
- const data=await response.json();
- const rows=sportRows(data,kind);
- if(!rows.length)throw new Error("SportScore non ha restituito la classifica "+(kind==="goals"?"marcatori":"assist"));
+ const competition="serie-a::Football_Competition::ec93b94f74294dc98ab5bcfd67fc0d88";
+ const seasons=await serieAJson("/competitions/"+encodeURIComponent(competition)+"/seasons?locale=en-GB");
+ let season=null;
+ serieAWalk(seasons,v=>{if(!season&&(v.seasonName==="2026/2027"||v.seasonName==="2026/27")&&v.seasonId)season=v.seasonId;});
+ if(!season)throw new Error("Stagione 2026/27 non trovata nei dati Lega Serie A");
+ const first=await serieAJson("/seasons/"+encodeURIComponent(season)+"/stats/players?category=General&page=1&locale=en-GB");
+ const pages=Math.max(1,Number(first.pagination?.totalPages)||1);
+ const payloads=[first];
+ for(let page=2;page<=pages;page++)payloads.push(await serieAJson("/seasons/"+encodeURIComponent(season)+"/stats/players?category=General&page="+page+"&locale=en-GB"));
+ const rows=[],seen=new Set(),statIds=kind==="goals"?["goals"]:["assists","Goal Assists"];
+ for(const payload of payloads)serieAWalk(payload,v=>{
+  if(!Array.isArray(v.stats))return;
+  const name=v.displayName||[v.mediaFirstName,v.mediaLastName].filter(Boolean).join(" ")||v.shortName||v.shirtName;
+  if(!name)return;
+  let raw=null;
+  for(const stat of v.stats){if(statIds.includes(stat.statsId)){raw=sportNum(stat.statsValue);if(raw!==null)break;}}
+  if(raw===null)return;
+  const id=String(v.id||v.playerId||name);
+  if(!seen.has(id)){seen.add(id);rows.push({name:String(name),value:raw});}
+ });
+ if(!rows.length)throw new Error("La classifica "+(kind==="goals"?"marcatori":"assist")+" non contiene dati");
  return rows;
 }
 function sportFind(rows,name){
