@@ -119,7 +119,7 @@ document.getElementById("addScorer").onclick=()=>{const player=document.getEleme
 function loadFormation(){const f=npsStore.get("formation")[0];if(!f)return;document.getElementById("formationName").value=f.name||"";document.getElementById("formationModule").value=f.module||"3-5-2";document.querySelectorAll("[data-player]").forEach(el=>el.value=f.players[Number(el.dataset.player)]||"")}
 document.getElementById("saveFormation").onclick=()=>{const name=document.getElementById("formationName").value.trim(),module=document.getElementById("formationModule").value,players=Array.from(document.querySelectorAll("[data-player]")).map(el=>el.value.trim());if(!name){alert("Inserisci un nome per la formazione.");return}npsStore.set("formation",[{name,module,players}]);alert("Formazione salvata!");};
 const SERIEA_API="https://api-sdp.legaseriea.it/v1/serie-a/football";
-function sportNorm(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function sportNorm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
 function sportNum(v){
  if(typeof v==="number"&&Number.isFinite(v))return v;
  if(typeof v==="string"){const m=v.replace(/,/g,".").match(/-?\d+(?:\.\d+)?/);if(m)return Number(m[0]);}
