@@ -139,26 +139,53 @@ async function fetchFotmobJson(url){
 async function searchFotmobPlayer(name){
  const url="https://apigw.fotmob.com/searchapi/suggest?term="+encodeURIComponent(name)+"&lang=en";
  const data=await fetchFotmobJson(url);
- let found=[];
+ const found=[];
+ const add=(id,playerName,team,isCoach=false)=>{
+  if(id!==undefined&&id!==null&&String(playerName||"").trim()&&!isCoach){
+   const key=String(id);
+   if(!found.some(p=>String(p.id)===key))found.push({id:key,name:String(playerName).trim(),teamName:team||""});
+  }
+ };
+ const groups=Array.isArray(data?.squadMemberSuggest)?data.squadMemberSuggest:[];
+ groups.forEach(group=>{
+  (Array.isArray(group?.options)?group.options:[]).forEach(opt=>{
+   const p=opt?.payload||{};
+   let playerName=p.name||p.localizedName||opt.name||"";
+   let id=p.id??opt.id;
+   if((!playerName||id===undefined)&&typeof opt.text==="string"){
+    const parts=opt.text.split("|");
+    playerName=playerName||parts[0];
+    id=id??parts[1];
+   }
+   add(id,playerName,p.teamName||p.info||opt.info,p.isCoach);
+  });
+ });
  function scan(v){
   if(!v)return;
   if(Array.isArray(v)){v.forEach(scan);return;}
   if(typeof v!=="object")return;
   if(v.payload&&typeof v.payload==="object"){
    const p=v.payload;
-   if(p.id&&p.name)found.push({id:p.id,name:p.name,teamName:p.teamName||p.info||""});
+   add(p.id,p.name||p.localizedName,p.teamName||p.info,p.isCoach);
   }
-  if(v.id&&v.name&&(v.type==="player"||v.type==="squadMember"||v.type==="playerSuggest"))found.push(v);
+  if(v.id!==undefined&&(v.name||v.localizedName)&&
+    (v.type==="player"||v.type==="squadMember"||v.type==="playerSuggest"||v.type==="player_suggest")){
+   add(v.id,v.name||v.localizedName,v.teamName||v.info,v.isCoach);
+  }
+  if(typeof v.text==="string"&&v.text.includes("|")){
+   const parts=v.text.split("|");
+   if(parts.length>=2)add(parts[1],parts[0],v.info,v.isCoach);
+  }
   Object.values(v).forEach(scan);
  }
  scan(data);
- const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim();
- const players=found.filter(p=>p.id&&p.name);
- const exact=players.find(p=>norm(p.name)===norm(name));
- const partial=players.find(p=>norm(p.name).includes(norm(name)));
- const p=exact||partial||players[0];
- if(!p)throw new Error("Nessun giocatore trovato con questo nome");
- return {id:p.id,name:p.name,team:p.teamName||p.info||""};
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const wanted=norm(name);
+ const exact=found.find(p=>norm(p.name)===wanted);
+ const partial=found.find(p=>norm(p.name).includes(wanted)||wanted.includes(norm(p.name)));
+ const p=exact||partial||found[0];
+ if(!p)throw new Error("FotMob non ha restituito risultati giocatore per questo nome");
+ return {id:p.id,name:p.name,team:p.teamName||""};
 }
 function extractPlayerStats(profile){
  const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
