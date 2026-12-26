@@ -117,6 +117,48 @@ section{padding:42px 0}.heading{margin-bottom:19px}.heading h2{font-size:clamp(2
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script>
 const $=id=>document.getElementById(id);
+const wordPlayersData=[
+{name:"Lautaro Martínez",aliases:["lautaro","lautaro martinez","lautaro martínez"],role:"Attaccante",country:"Argentina",clue:"È il capitano nerazzurro."},
+{name:"Javier Zanetti",aliases:["zanetti","javier zanetti"],role:"Difensore",country:"Argentina",clue:"È una storica bandiera dell'Inter."},
+{name:"Ronaldo",aliases:["ronaldo","il fenomeno","ronaldo il fenomeno"],role:"Attaccante",country:"Brasile",clue:"È soprannominato Il Fenomeno."},
+{name:"Diego Milito",aliases:["milito","diego milito"],role:"Attaccante",country:"Argentina",clue:"Fu decisivo nella finale di Champions del 2010."},
+{name:"Wesley Sneijder",aliases:["sneijder","wesley sneijder"],role:"Centrocampista",country:"Paesi Bassi",clue:"Fu protagonista del Triplete."},
+{name:"Samuel Eto'o",aliases:["eto'o","etoo","samuel eto'o","samuel etoo"],role:"Attaccante",country:"Camerun",clue:"Vinse il Triplete con l'Inter."},
+{name:"Esteban Cambiasso",aliases:["cambiasso","esteban cambiasso"],role:"Centrocampista",country:"Argentina",clue:"Segnò nella semifinale di Champions 2010 contro il Barcellona."},
+{name:"Christian Vieri",aliases:["vieri","christian vieri"],role:"Attaccante",country:"Italia",clue:"Era conosciuto come Bobo."},
+{name:"Giuseppe Bergomi",aliases:["bergomi","giuseppe bergomi"],role:"Difensore",country:"Italia",clue:"È soprannominato lo Zio."},
+{name:"Sandro Mazzola",aliases:["mazzola","sandro mazzola"],role:"Attaccante",country:"Italia",clue:"È una leggenda della Grande Inter."},
+{name:"Adriano",aliases:["adriano","adriano leito"],role:"Attaccante",country:"Brasile",clue:"Era soprannominato l'Imperatore."},
+{name:"Roberto Baggio",aliases:["baggio","roberto baggio"],role:"Attaccante",country:"Italia",clue:"È noto come Divin Codino."}
+];
+const wordNorm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const wordToday=new Date(),wordIndex=(Math.floor(Date.UTC(wordToday.getFullYear(),wordToday.getMonth(),wordToday.getDate())/86400000)+0)%wordPlayersData.length;
+let wordTarget=wordPlayersData[wordIndex],wordAttempts=0,wordDone=false,wordHistory=[];
+function wordRenderStatus(message){$("wordStatus").textContent=message||("Tentativi rimasti: "+(5-wordAttempts));}
+function wordSubmitGuess(){
+ const raw=$("wordGuess").value.trim();
+ if(!raw){wordRenderStatus("Scrivi il nome di un giocatore prima di premere Prova.");$("wordGuess").focus();return;}
+ if(wordDone){wordRenderStatus("Partita conclusa. Premi Nuova partita per rigiocare.");return;}
+ const guess=wordNorm(raw);
+ const found=wordPlayersData.find(p=>[p.name,...p.aliases].some(a=>wordNorm(a)===guess));
+ if(!found){wordRenderStatus("Giocatore non presente nell'elenco. Controlla il nome e riprova.");return;}
+ wordAttempts++;wordHistory.push(found.name);
+ if(found===wordTarget || wordNorm(found.name)===wordNorm(wordTarget.name)){
+  wordDone=true;wordRenderStatus("Esatto! Hai indovinato "+wordTarget.name+" in "+wordAttempts+" tentativ"+(wordAttempts===1?"o":"i")+"!");
+  $("wordHints").innerHTML='<div class="data-row"><b>🏆 Complimenti hai trovato il giocatore</b></div>';try{localStorage.setItem("nps-wordle-wins",String(Number(localStorage.getItem("nps-wordle-wins")||0)+1))}catch(e){}
+ }else{
+  const left=5-wordAttempts;
+  $("wordHints").innerHTML+='<div class="data-row"><div><b>'+npsEsc(found.name)+'</b><br><small>Ruolo: '+npsEsc(found.role)+' · Nazionalità: '+npsEsc(found.country)+'</small></div></div>';
+  if(left<=0){wordDone=true;wordRenderStatus("Tentativi finiti. Il giocatore era "+wordTarget.name+".");$("wordHints").innerHTML+='<div class="data-row"><b>La prossima volta andrà meglio</b></div>';}
+  else{wordRenderStatus("Non è lui. Indizio: "+(wordAttempts===1?"Ruolo: "+wordTarget.role:wordAttempts===2?"Nazionalità: "+wordTarget.country:wordTarget.clue)+" · Tentativi rimasti: "+left);}
+ }
+ $("wordGuess").value="";
+}
+if($("wordSubmit"))$("wordSubmit").addEventListener("click",wordSubmitGuess);
+if($("wordGuess"))$("wordGuess").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();wordSubmitGuess();}});
+if($("wordReset"))$("wordReset").addEventListener("click",()=>{wordAttempts=0;wordDone=false;wordHistory=[];$("wordGuess").value="";$("wordHints").innerHTML="";wordRenderStatus("Tentativi rimasti: 5");});
+if($("shareWordle"))$("shareWordle").addEventListener("click",()=>{$("wordShareStatus").textContent=wordHistory.length?"I tuoi tentativi: "+wordHistory.join(", "):"Fai almeno un tentativo prima di condividere il risultato.";});
+
 const qs=[["In quale anno è nata l'Inter?",["1908","1920","1899"],"1908","L'Inter è nata a Milano il 9 marzo 1908."],["In quale anno è arrivato il Triplete?",["2006","2010","2015"],"2010","Nel 2010 l'Inter ha vinto Serie A, Coppa Italia e Champions League."],["Come viene soprannominato Javier Zanetti?",["Il Capitano","Il Fenomeno","Il Divin Codino"],"Il Capitano","Zanetti è una delle bandiere nerazzurre."],["Quante Champions League ha vinto l'Inter?",["2","3","5"],"3","I successi sono arrivati nel 1964, 1965 e 2010."]];
 let qi=0;function draw(){const x=qs[qi];document.getElementById("question").textContent=x[0];const a=document.getElementById("answers");a.innerHTML="";x[1].forEach(v=>{const b=document.createElement("button");b.textContent=v;b.onclick=()=>{const ok=v===x[2];document.getElementById("result").textContent=(ok?"Esatto! ":"Non proprio. ")+x[3];if(ok){let done=[];try{done=JSON.parse(localStorage.getItem("nps-quiz-correct")||"[]")}catch(e){}if(!done.includes(qi))done.push(qi);localStorage.setItem("nps-quiz-correct",JSON.stringify(done));if(done.length>=qs.length)localStorage.setItem("nps-quiz-complete","true");if(typeof refreshFan==="function")refreshFan()}};a.appendChild(b)});document.getElementById("result").textContent="Scegli una risposta!"}document.getElementById("next").onclick=()=>{qi=(qi+1)%qs.length;draw()};draw();
 const list=document.getElementById("messages");function render(){list.innerHTML="";let a=[];try{a=JSON.parse(localStorage.getItem("nps-msg")||"[]")}catch(e){}a.slice(0,10).forEach(t=>{const d=document.createElement("div");d.className="fan-msg";d.textContent=t;list.appendChild(d)})}document.getElementById("send").onclick=()=>{const f=document.getElementById("message"),v=f.value.trim();if(!v)return;let a=[];try{a=JSON.parse(localStorage.getItem("nps-msg")||"[]")}catch(e){}a.unshift(v);try{localStorage.setItem("nps-msg",JSON.stringify(a.slice(0,10)))}catch(e){}f.value="";render()};render();
