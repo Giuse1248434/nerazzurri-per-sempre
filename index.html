@@ -219,9 +219,7 @@ async function predictionImage(story){const p=predictionData();if(!p.score||!p.s
 function savePredictionImage(c,n){c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)},"image/png")}
 $("sharePrediction").onclick=async()=>{const c=await predictionImage(false);if(!c)return;c.toBlob(async b=>{const f=new File([b],"pronostico-inter.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Il mio pronostico Inter"})}catch(e){if(e.name!=="AbortError")$("predictionStatus").textContent="Condivisione non riuscita."}}else{savePredictionImage(c,"pronostico-inter.png");$("predictionStatus").textContent="PNG scaricato. Puoi condividerlo su WhatsApp o Instagram."}},"image/png")};
 $("storyPrediction").onclick=async()=>{const c=await predictionImage(true);if(c)savePredictionImage(c,"pronostico-inter-stories.png")};renderPredictions();
-async function loadNews(){const box=$("newsFeed");if(!box)return;box.innerHTML='<p class="small">Caricamento delle ultime notizie…</p>';const feeds=["https://news.google.com/rss/search?q=Inter+site%3Afcinternews.it&hl=it&gl=IT&ceid=IT%3Ait","https://news.google.com/rss/search?q=Inter+calcio&hl=it&gl=IT&ceid=IT%3Ait"];let items=[];for(const feed of feeds){try{const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed);const response=await Promise.race([fetch(url).then(async r=>{if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}),new Promise((_,reject)=>setTimeout(()=>reject(Error("Timeout feed")),7000))]);if(response.status==="ok"&&Array.isArray(response.items)&&response.items.length){items=response.items;break}}catch(e){continue}}if(!items.length){box.innerHTML='<p class="small">In questo momento il servizio delle notizie non risponde. Tocca “Aggiorna notizie” tra poco oppure apri FC Inter News dal pulsante qui sotto.</p>';return}box.innerHTML="";items.slice(0,8).forEach(item=>{const row=document.createElement("article");row.className="data-row";row.style.display="flex";row.style.alignItems="center";row.style.gap="12px";const imageUrl=item.thumbnail||(item.enclosure&&item.enclosure.link)||"";if(imageUrl&&/^https:\/\//i.test(imageUrl)){const img=document.createElement("img");img.src=imageUrl;img.alt="";img.loading="lazy";img.style.width="92px";img.style.height="72px";img.style.objectFit="cover";img.style.borderRadius="9px";img.style.flexShrink="0";img.onerror=()=>img.remove();row.appendChild(img)}const content=document.createElement("div");content.style.minWidth="0";const link=document.createElement("a");link.href=item.link||"https://news.google.com/";link.target="_blank";link.rel="noopener";const title=document.createElement("b");title.textContent=item.title||"Notizia sull’Inter";link.appendChild(title);content.appendChild(link);const meta=document.createElement("small");meta.style.display="block";meta.style.marginTop="5px";meta.textContent=[item.author||"Fonte: Google News",item.pubDate?new Date(item.pubDate).toLocaleString("it-IT"):""].filter(Boolean).join(" · ");content.appendChild(meta);row.appendChild(content);box.appendChild(row)})}
-document.getElementById("refreshNews")?.addEventListener("click",loadNews);
-loadNews();
+
 </script><script>
 (function(){
 const button=document.getElementById("exportFormation");
@@ -252,5 +250,48 @@ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){awai
 else{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="11-titolare.png";a.style.display="none";document.body.appendChild(a);a.click();a.remove();status.innerHTML="Se il download non parte, apri questo link:";const link=document.createElement("a");link.href=url;link.download="11-titolare.png";link.textContent="Scarica 11 titolare PNG";link.style.display="inline-block";link.style.padding="12px";status.appendChild(link);setTimeout(()=>URL.revokeObjectURL(url),60000);}
 }catch(e){status.textContent="Errore esportazione: "+(e&&e.message?e.message:"riprova nel browser Chrome");}
 });
+})();
+</script><script>
+(function(){
+function initInterNews(){
+ const box=document.getElementById("newsFeed");
+ const refresh=document.getElementById("refreshNews");
+ if(!box)return;
+ async function load(){
+  box.textContent="Caricamento delle ultime notizie…";
+  const feeds=[
+   "https://news.google.com/rss/search?q=Inter+site%3Afcinternews.it&hl=it&gl=IT&ceid=IT%3Ait",
+   "https://news.google.com/rss/search?q=Inter+calcio&hl=it&gl=IT&ceid=IT%3Ait"
+  ];
+  let items=[];
+  for(const feed of feeds){
+   try{
+    const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed);
+    const data=await Promise.race([
+     fetch(url).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}),
+     new Promise((_,reject)=>setTimeout(()=>reject(Error("timeout")),6000))
+    ]);
+    if(data&&data.status==="ok"&&Array.isArray(data.items)&&data.items.length){items=data.items;break}
+   }catch(e){}
+  }
+  if(!items.length){
+   box.innerHTML='<p class="small">Il servizio delle notizie non risponde in questo momento. Puoi aprire direttamente le ultime notizie sull’Inter.</p><a class="btn alt" href="https://news.google.com/search?q=Inter&hl=it&gl=IT&ceid=IT%3Ait" target="_blank" rel="noopener">Apri le notizie Inter</a>';
+   return;
+  }
+  box.innerHTML="";
+  items.slice(0,8).forEach(item=>{
+   const row=document.createElement("article");row.className="data-row";row.style.display="flex";row.style.gap="12px";row.style.alignItems="center";
+   const pic=item.thumbnail||(item.enclosure&&item.enclosure.link);
+   if(pic&&/^https:\/\//i.test(pic)){const img=document.createElement("img");img.src=pic;img.alt="";img.loading="lazy";img.style.cssText="width:92px;height:72px;object-fit:cover;border-radius:9px;flex-shrink:0";img.onerror=()=>img.remove();row.appendChild(img)}
+   const body=document.createElement("div");body.style.minWidth="0";
+   const a=document.createElement("a");a.href=item.link||"https://news.google.com/";a.target="_blank";a.rel="noopener";const b=document.createElement("b");b.textContent=item.title||"Notizia sull’Inter";a.appendChild(b);body.appendChild(a);
+   const meta=document.createElement("small");meta.style.display="block";meta.style.marginTop="5px";meta.textContent=[item.author||"Google News",item.pubDate?new Date(item.pubDate).toLocaleString("it-IT"):""].filter(Boolean).join(" · ");body.appendChild(meta);
+   row.appendChild(body);box.appendChild(row);
+  });
+ }
+ if(refresh)refresh.addEventListener("click",load);
+ load();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initInterNews);else initInterNews();
 })();
 </script></body></html>
