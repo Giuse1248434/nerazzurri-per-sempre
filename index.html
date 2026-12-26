@@ -175,4 +175,35 @@ $("sharePrediction").onclick=async()=>{const c=await predictionImage(false);if(!
 $("storyPrediction").onclick=async()=>{const c=await predictionImage(true);if(c)savePredictionImage(c,"pronostico-inter-stories.png")};renderPredictions();
 async function loadNews(){const box=$("newsFeed");if(!box)return;box.innerHTML='<p class="small">Controllo la disponibilità delle ultime notizie…</p>';const feed="https://www.fcinternews.it/?Itemid=517&dataset=10&format=rss&option=com_jmap&view=sitemap";const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),8000);try{const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed);const res=await fetch(url,{signal:controller.signal});if(!res.ok)throw Error("RSS non raggiungibile");const data=await res.json();if(data.status!=="ok"||!data.items||!data.items.length)throw Error("Feed vuoto");box.innerHTML=data.items.slice(0,6).map(item=>'<div class="data-row"><a href="'+item.link+'" target="_blank" rel="noopener"><b>'+String(item.title).replace(/[<>]/g,"")+'</b><br><small>'+new Date(item.pubDate).toLocaleString("it-IT")+'</small></a></div>').join("");}catch(e){box.innerHTML='<p class="small">Le notizie non si sono caricate entro 8 secondi oppure il feed non è disponibile. Apri FC Inter News per gli aggiornamenti.</p>';}finally{clearTimeout(timeout);}}
 loadNews();
+</script><script>
+(function(){
+const button=document.getElementById("exportFormation");
+if(!button)return;
+button.addEventListener("click",async function(){
+const status=document.getElementById("formationStatus");
+try{
+status.textContent="Preparazione immagine…";
+const inputs=Array.from(document.querySelectorAll("#formazione [data-player]"));
+const players=inputs.map(x=>x.value.trim());
+const title=(document.getElementById("formationName")?.value||"La mia formazione").trim();
+const module=document.getElementById("formationModule")?.value||"3-5-2";
+if(!players.some(Boolean)){status.textContent="Inserisci almeno un giocatore nel campo prima di esportare.";return;}
+const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;
+const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas non supportato");
+ctx.fillStyle="#071b35";ctx.fillRect(0,0,1080,1350);
+ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 48px Arial";ctx.fillText(title.slice(0,28),540,85);
+ctx.fillStyle="#9ec5ff";ctx.font="bold 32px Arial";ctx.fillText("MODULO "+module,540,140);
+const x=90,y=190,w=900,h=1080;ctx.fillStyle="#087447";ctx.fillRect(x,y,w,h);
+ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.strokeRect(x+20,y+20,w-40,h-40);
+ctx.beginPath();ctx.moveTo(540,y+20);ctx.lineTo(540,y+h-20);ctx.stroke();ctx.beginPath();ctx.arc(540,y+h/2,110,0,Math.PI*2);ctx.stroke();
+const spots=[[.5,.15],[.2,.34],[.5,.34],[.8,.34],[.12,.53],[.37,.53],[.63,.53],[.88,.53],[.25,.74],[.5,.74],[.75,.74]];
+spots.forEach((p,i)=>{const cx=x+p[0]*w,cy=y+p[1]*h;ctx.beginPath();ctx.fillStyle="#fff";ctx.arc(cx,cy,32,0,Math.PI*2);ctx.fill();ctx.fillStyle="#071b35";ctx.font="bold 23px Arial";ctx.fillText(String(i+1),cx,cy+8);ctx.fillStyle="#fff";ctx.font="bold 22px Arial";ctx.fillText((players[i]||"—").slice(0,17),cx,cy+62);});
+ctx.font="bold 26px Arial";ctx.fillStyle="#fff";ctx.fillText("NERAZZURRI PER SEMPRE",540,1320);
+const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("Impossibile creare il PNG")),"image/png"));
+const file=new File([blob],"11-titolare.png",{type:"image/png"});
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Il mio 11 titolare"});status.textContent="Immagine pronta per la condivisione.";}
+else{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="11-titolare.png";a.style.display="none";document.body.appendChild(a);a.click();a.remove();status.innerHTML="Se il download non parte, apri questo link:";const link=document.createElement("a");link.href=url;link.download="11-titolare.png";link.textContent="Scarica 11 titolare PNG";link.style.display="inline-block";link.style.padding="12px";status.appendChild(link);setTimeout(()=>URL.revokeObjectURL(url),60000);}
+}catch(e){status.textContent="Errore esportazione: "+(e&&e.message?e.message:"riprova nel browser Chrome");}
+});
+})();
 </script></body></html>
