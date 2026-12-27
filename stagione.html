@@ -58,7 +58,23 @@ body:not([data-page="home"]) .topic-shortcuts{display:none!important}
 <p class="small">Rosa e numeri soggetti a variazioni durante la stagione e il mercato.</p><p class="small">La rosa e i numeri possono cambiare durante il mercato. Verifica gli aggiornamenti sulla <a href="https://www.inter.it/it/squadra/prima-squadra" target="_blank" rel="noopener" style="color:#8fc4ff;text-decoration:underline">pagina ufficiale della prima squadra</a>.</p></section>
 <section id="trofei" data-page-group="storia"><div class="heading"><h2>La bacheca nerazzurra</h2><p>Alcuni dei principali successi del club.</p></div><div class="grid"><article class="card"><div class="ico">🏆</div><h3>21 scudetti</h3><p>Il 20° Scudetto è arrivato nella stagione 2023/24, conquistato matematicamente il 22 aprile 2024 vincendo il derby contro il Milan. Il 21° è arrivato nella stagione 2025/26.</p></article><article class="card"><div class="ico">🌍</div><h3>3 Champions League</h3><p>Le vittorie europee del 1964, 1965 e 2010.</p></article><article class="card"><div class="ico">🇮🇹</div><h3>10 Coppe Italia</h3><p>Una lunga tradizione di successi nella coppa nazionale.</p></article><article class="card"><div class="ico">🥇</div><h3>8 Supercoppe Italiane</h3><p>Un altro trofeo nella storia interista.</p></article><article class="card"><div class="ico">🌐</div><h3>3 Coppe UEFA</h3><p>Conquistate nel 1991, 1994 e 1998.</p></article><article class="card"><div class="ico">🏅</div><h3>1 Coppa del mondo per club</h3><p>Il successo internazionale del 2010.</p></article></div><p class="small">Pagina celebrativa, non aggiornata in tempo reale. Per dati aggiornati consulta il sito ufficiale dell'Inter.</p></section>
 <section id="calendario" data-page-group="stagione"><div class="heading"><h2>📅 Calendario nerazzurro</h2><p>Prossimi impegni della prima squadra maschile · stagione 2026/27.</p></div><div class="grid">
-<article class="card"><span class="pill">PROSSIMA · SERIE A</span><h3>Inter – Sassuolo</h3><p><b>Domenica 3 gennaio 2027 · ore 12:30</b><br>Stadio Giuseppe Meazza, Milano</p><div id="nextMatchCountdown" class="small" style="margin-top:12px;font-weight:900;color:#8fc4ff">Countdown in aggiornamento. Controlla data e orario della partita.</div></article>
+<article class="card"><span class="pill">PROSSIMA · SERIE A</span><h3>Inter – Sassuolo</h3><p><b>Domenica 3 gennaio 2027 · ore 12:30</b><br>Stadio Giuseppe Meazza, Milano</p><div id="nextMatchCountdown" class="small" style="margin-top:12px;font-weight:900;color:#8fc4ff">Countdown in aggiornamento. Controlla data e orario della partita.</div><script>
+(function(){
+ const box=document.getElementById("nextMatchCountdown");
+ const kickoff=new Date(2027,0,3,12,30,0).getTime();
+ function refresh(){
+  const ms=kickoff-Date.now();
+  if(ms<=0){box.textContent="Il fischio d’inizio è arrivato";return;}
+  const d=Math.floor(ms/86400000);
+  const h=Math.floor(ms%86400000/3600000);
+  const m=Math.floor(ms%3600000/60000);
+  const s=Math.floor(ms%60000/1000);
+  box.textContent="⏳ Mancano "+d+" giorni "+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ }
+ refresh();
+ window.setInterval(refresh,1000);
+})();
+</script></article>
 <article class="card"><span class="pill">SERIE A</span><h3>Lazio – Inter</h3><p>Mercoledì 6 gennaio 2027 · ore 20:45<br>Stadio Olimpico, Roma</p></article>
 <article class="card"><span class="pill">SERIE A</span><h3>Inter – Juventus</h3><p>Domenica 10 gennaio 2027 · ore 20:45<br>Stadio Giuseppe Meazza, Milano</p></article>
 <article class="card"><span class="pill">SERIE A</span><h3>Parma – Inter</h3><p>Venerdì 15 gennaio 2027 · ore 18:30<br>Stadio Ennio Tardini, Parma</p></article>
