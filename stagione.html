@@ -277,4 +277,23 @@ else{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.h
 }catch(e){status.textContent="Errore esportazione: "+(e&&e.message?e.message:"riprova nel browser Chrome");}
 });
 })();
-</script></body></html>
+</script><script>
+(function(){
+ const el=document.getElementById("nextMatchCountdown");
+ if(!el)return;
+ const target=new Date("2027-01-03T12:30:00+01:00").getTime();
+ const pad=n=>String(n).padStart(2,"0");
+ function tick(){
+  const diff=target-Date.now();
+  if(diff<=0){el.textContent="Il fischio d’inizio è arrivato";return;}
+  const days=Math.floor(diff/86400000);
+  const hours=Math.floor(diff%86400000/3600000);
+  const minutes=Math.floor(diff%3600000/60000);
+  const seconds=Math.floor(diff%60000/1000);
+  el.textContent="⏳ Al fischio d’inizio: "+days+" giorni "+pad(hours)+":"+pad(minutes)+":"+pad(seconds);
+ }
+ tick();
+ setInterval(tick,1000);
+})();
+</script>
+</body></html>
