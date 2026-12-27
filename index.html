@@ -192,6 +192,7 @@ document.getElementById("saveFormation").onclick=()=>{const name=document.getEle
 const nav=$("navToggle"),links=$("mainLinks");if(nav&&links){nav.onclick=()=>{const open=links.classList.toggle("open");nav.setAttribute("aria-expanded",String(open));nav.textContent=open?"✕ Chiudi":"☰ Menu";};links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");nav.setAttribute("aria-expanded","false");nav.textContent="☰ Menu";}));}
 if($("findClubMap"))$("findClubMap").onclick=()=>{const city=$("clubCity").value.trim();if(!city){$("clubCity").focus();return;}window.open("https://www.google.com/maps/search/"+encodeURIComponent("Inter Club "+city+" Nerazzurra"),"_blank","noopener");};
 const memories={
+"12-27":["27 dicembre 1970","L’Inter batte la Juventus 2-0 a San Siro: Mario Corso sblocca il risultato al 10’, Roberto Boninsegna firma il raddoppio al 67’. "],
 "12-26":["26 dicembre 1971","L’Inter pareggia 0-0 in trasferta contro la Fiorentina. La partita si gioca a Firenze nella 11ª giornata di campionato."],
 "3-9":["9 marzo 1908","A Milano nasce il Football Club Internazionale. Da quel giorno comincia la storia nerazzurra."],
 "5-22":["22 maggio 2010","L’Inter conquista la Champions League a Madrid e completa il Triplete."],
