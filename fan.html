@@ -39,6 +39,18 @@ body[data-page="storia"] [data-page-group]:not([data-page-group="storia"]){displ
 body[data-page="stagione"] [data-page-group]:not([data-page-group="stagione"]){display:none!important}
 body[data-page="fan"] [data-page-group]:not([data-page-group="fan"]){display:none!important}
 body:not([data-page="home"]) .topic-shortcuts{display:none!important}
+
+/* Correzione definitiva navigazione mobile */
+@media(max-width:720px){
+header .wrap{width:calc(100% - 24px)}
+header nav{display:grid!important;grid-template-columns:1fr 1fr;gap:9px;min-height:0;padding:12px 0;align-items:center}
+header nav>.brand{grid-column:1/-1;min-width:0;font-size:12px}
+header nav>#themeToggle,header nav>#navToggle{display:block!important;width:100%;margin:0!important;padding:10px 8px;font-size:13px}
+header nav>.links{display:none!important;position:fixed!important;top:132px!important;left:0!important;right:0!important;width:100%!important;max-height:calc(100dvh - 132px)!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:100!important;flex-direction:column!important;align-items:stretch!important;background:#06152df7!important;padding:14px 18px!important;box-sizing:border-box!important}
+header nav>.links.open{display:flex!important}
+header nav>.links .nav-group{width:100%!important}
+header nav>.links .nav-group>a{white-space:normal!important}
+}
 </style></head>
 <body data-page="fan">
 <header><div class="wrap"><nav><a class="brand" href="index.html#home"><span class="crest">I</span> NERAZZURRI PER SEMPRE</a><button class="btn alt" id="themeToggle" type="button" style="margin:0">☀️ Tema chiaro</button><button class="btn alt" id="navToggle" type="button" aria-expanded="false" aria-controls="mainLinks" style="margin:0">☰ Menu</button><div class="links" id="mainLinks"><details class="nav-group"><summary>Club e storia</summary><a href="index.html#club">Club</a><a href="storia.html#storia">Storia</a><a href="storia.html#leggende">Leggende</a><a href="storia.html#archivio-rosa">Archivio rosa storica</a><a href="storia.html#trofei">Trofei</a><a href="storia.html#capitani">Capitani</a><a href="storia.html#mister">Allenatori</a><a href="index.html#accadde-oggi">Accadde oggi</a><a href="storia.html#ritrovi">Inter Club</a></details><details class="nav-group"><summary>Stagione 26/27</summary><a href="stagione.html#rosa">Rosa</a><a href="stagione.html#calendario">Calendario</a><a href="stagione.html#classifica">Classifica</a><a href="stagione.html#ultimi-risultati">Risultati</a><a href="stagione.html#mercato">Mercato</a><a href="storia.html#derby">Derby</a><a href="storia.html#museo-maglie">Maglie</a></details><details class="nav-group"><summary>Giochi e Fan Zone</summary><a href="fan.html#quiz">Quiz</a><a href="fan.html#wordle">Indovina</a><a href="fan.html#tifosi">Tifosi</a><a href="fan.html#formazione">11 titolare</a><a href="fan.html#pagelle">Pagelle</a><a href="fan.html#sondaggio">Sondaggio</a><a href="fan.html#tessera">Tessera</a><a href="storia.html#cori">Cori</a><a href="stagione.html#pronostico">Pronostico</a></details><details class="nav-group"><summary>San Siro</summary><a href="storia.html#san-siro">Guida stadio</a></details><details class="nav-group"><summary>News</summary><a href="index.html#news">Ultime notizie</a></details></div></nav></div></header><div class="page-intro wrap"><h1>FAN ZONE</h1><p>Giochi, sondaggi e strumenti per i tifosi</p></div>
