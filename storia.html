@@ -54,6 +54,19 @@ header nav>.links .nav-group>a{white-space:normal!important}
 
 /* Menu mobile: regole finali */
 @media(max-width:720px){header nav .links{display:none!important}header nav .links.open{display:flex!important;position:fixed!important;top:145px!important;left:12px!important;right:12px!important;width:auto!important;max-height:calc(100dvh - 165px)!important;overflow:auto!important;z-index:9999!important;flex-direction:column!important;background:#06152df7!important;padding:14px!important;border:1px solid #34506f!important;border-radius:14px!important;box-shadow:0 12px 30px #000b!important}header nav .links.open .nav-group{width:100%!important}header nav .links.open .nav-group summary{width:100%!important}}
+
+/* Tema chiaro funzionante */
+body.light-theme{--ink:#17243a;--muted:#52647d;--panel:#ffffff;--line:#cbd6e4;background:#f3f6fb;color:var(--ink)}
+body.light-theme header{background:#f7faffee;border-color:#cbd6e4}
+body.light-theme .card,body.light-theme .event,body.light-theme .data-row,body.light-theme .fan-msg{background:#fff;color:#17243a;border-color:#cbd6e4}
+body.light-theme .hero{background:radial-gradient(ellipse at 85% 15%,#d4e8ff 0,transparent 42%),linear-gradient(115deg,#eef4fc,#dcecff 65%,#b8d8ff)}
+body.light-theme .hero p,body.light-theme .heading p,body.light-theme .card p,body.light-theme .small{color:#52647d}
+body.light-theme .btn.alt{color:#17243a;border-color:#7892b2}
+body.light-theme footer{color:#52647d;border-color:#cbd6e4}
+body.light-theme .fan textarea,body.light-theme .field-grid input,body.light-theme .field-grid select{background:#fff;color:#17243a;border-color:#aabbd0}
+body.light-theme .quiz button{background:#e5edf8;color:#17243a;border-color:#aabbd0}
+body.light-theme .fan-card{color:#fff}
+
 </style></head>
 <body data-page="storia">
 <header><div class="wrap"><nav><a class="brand" href="index.html#home"><span class="crest">I</span> NERAZZURRI PER SEMPRE</a><button class="btn alt" id="themeToggle" type="button" style="margin:0">☀️ Tema chiaro</button><button class="btn alt" id="navToggle" type="button" aria-expanded="false" aria-controls="mainLinks" style="margin:0">☰ Menu</button><div class="links" id="mainLinks"><details class="nav-group"><summary>Club e storia</summary><a href="index.html#club">Club</a><a href="storia.html#storia">Storia</a><a href="storia.html#leggende">Leggende</a><a href="storia.html#archivio-rosa">Archivio rosa storica</a><a href="storia.html#trofei">Trofei</a><a href="storia.html#capitani">Capitani</a><a href="storia.html#mister">Allenatori</a><a href="index.html#accadde-oggi">Accadde oggi</a><a href="storia.html#ritrovi">Inter Club</a></details><details class="nav-group"><summary>Stagione 26/27</summary><a href="stagione.html#rosa">Rosa</a><a href="stagione.html#calendario">Calendario</a><a href="stagione.html#classifica">Classifica</a><a href="stagione.html#ultimi-risultati">Risultati</a><a href="stagione.html#mercato">Mercato</a><a href="storia.html#derby">Derby</a><a href="storia.html#museo-maglie">Maglie</a></details><details class="nav-group"><summary>Giochi e Fan Zone</summary><a href="fan.html#quiz">Quiz</a><a href="fan.html#wordle">Indovina</a><a href="fan.html#tifosi">Tifosi</a><a href="fan.html#formazione">11 titolare</a><a href="fan.html#pagelle">Pagelle</a><a href="fan.html#sondaggio">Sondaggio</a><a href="fan.html#tessera">Tessera</a><a href="storia.html#cori">Cori</a><a href="stagione.html#pronostico">Pronostico</a></details><details class="nav-group"><summary>San Siro</summary><a href="storia.html#san-siro">Guida stadio</a></details><details class="nav-group"><summary>News</summary><a href="index.html#news">Ultime notizie</a></details></div></nav></div></header><div class="page-intro wrap"><h1>STORIA E CLUB</h1><p>Le origini, i campioni e i successi nerazzurri</p></div>
@@ -309,4 +322,25 @@ else{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.h
 })();
 </script><script>
 const historicalSearch=document.getElementById("historicalPlayerSearch");if(historicalSearch)historicalSearch.addEventListener("input",()=>{const q=historicalSearch.value.trim().toLocaleLowerCase("it");let n=0;document.querySelectorAll(".archive-player").forEach(card=>{const show=card.dataset.name.includes(q)||card.textContent.toLocaleLowerCase("it").includes(q);card.hidden=!show;if(show)n++});document.getElementById("historicalPlayerStatus").textContent=n+" calciatori trovati."});
-</script></body></html>
+</script>
+<script>
+(function(){
+ function initTheme(){
+  var b=document.getElementById('themeToggle');
+  if(!b||b.dataset.themeReady==='1')return;
+  b.dataset.themeReady='1';
+  function apply(light){
+   document.body.classList.toggle('light-theme',light);
+   b.textContent=light?'🌙 Tema scuro':'☀️ Tema chiaro';
+   b.setAttribute('aria-pressed',String(light));
+   try{localStorage.setItem('nps-theme',light?'light':'dark')}catch(e){}
+  }
+  var saved='dark';try{saved=localStorage.getItem('nps-theme')||'dark'}catch(e){}
+  apply(saved==='light');
+  b.addEventListener('click',function(e){e.preventDefault();apply(!document.body.classList.contains('light-theme'))});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTheme);else initTheme();
+})();
+</script>
+
+</body></html>
