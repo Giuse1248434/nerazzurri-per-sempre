@@ -51,6 +51,9 @@ header nav>.links.open{display:flex!important}
 header nav>.links .nav-group{width:100%!important}
 header nav>.links .nav-group>a{white-space:normal!important}
 }
+
+/* Menu mobile: regole finali */
+@media(max-width:720px){header nav .links{display:none!important}header nav .links.open{display:flex!important;position:fixed!important;top:145px!important;left:12px!important;right:12px!important;width:auto!important;max-height:calc(100dvh - 165px)!important;overflow:auto!important;z-index:9999!important;flex-direction:column!important;background:#06152df7!important;padding:14px!important;border:1px solid #34506f!important;border-radius:14px!important;box-shadow:0 12px 30px #000b!important}header nav .links.open .nav-group{width:100%!important}header nav .links.open .nav-group summary{width:100%!important}}
 </style></head>
 <body data-page="home">
 <header><div class="wrap"><nav><a class="brand" href="index.html#home"><span class="crest">I</span> NERAZZURRI PER SEMPRE</a><button class="btn alt" id="themeToggle" type="button" style="margin:0">☀️ Tema chiaro</button><button class="btn alt" id="navToggle" type="button" aria-expanded="false" aria-controls="mainLinks" style="margin:0">☰ Menu</button><div class="links" id="mainLinks"><details class="nav-group"><summary>Club e storia</summary><a href="index.html#club">Club</a><a href="storia.html#storia">Storia</a><a href="storia.html#leggende">Leggende</a><a href="storia.html#archivio-rosa">Archivio rosa storica</a><a href="storia.html#trofei">Trofei</a><a href="storia.html#capitani">Capitani</a><a href="storia.html#mister">Allenatori</a><a href="index.html#accadde-oggi">Accadde oggi</a><a href="storia.html#ritrovi">Inter Club</a></details><details class="nav-group"><summary>Stagione 26/27</summary><a href="stagione.html#rosa">Rosa</a><a href="stagione.html#statistiche-giocatori">Statistiche giocatori</a><a href="stagione.html#calendario">Calendario</a><a href="stagione.html#classifica">Classifiche</a><a href="stagione.html#ultimi-risultati">Risultati</a><a href="stagione.html#mercato">Mercato</a><a href="storia.html#derby">Derby</a><a href="storia.html#museo-maglie">Maglie</a></details><details class="nav-group"><summary>Giochi e Fan Zone</summary><a href="fan.html#quiz">Quiz</a><a href="fan.html#wordle">Indovina</a><a href="fan.html#tifosi">Tifosi</a><a href="fan.html#formazione">11 titolare</a><a href="fan.html#pagelle">Pagelle</a><a href="fan.html#sondaggio">Sondaggio</a><a href="fan.html#tessera">Tessera</a><a href="storia.html#cori">Cori</a><a href="stagione.html#pronostico">Pronostico</a></details><details class="nav-group"><summary>San Siro</summary><a href="storia.html#san-siro">Guida stadio</a></details><details class="nav-group"><summary>News</summary><a href="index.html#news">Ultime notizie</a></details></div></nav></div></header><div class="page-intro wrap"><h1>HOME</h1><p>Giochi, sondaggi e strumenti per i tifosi</p></div>
@@ -135,6 +138,7 @@ header nav>.links .nav-group>a{white-space:normal!important}
 /* Render indipendente delle sezioni storiche: non dipende dal resto dello script del sito. */
 (function(){
  const memories={
+"12-29":["29 dicembre 1935","L’Ambrosiana-Inter pareggia 3-3 in trasferta contro il Torino. Giuseppe Meazza segna al 4’ e Giovanni Ferrari al 58’, in una partita ricca di gol valida per la 13ª giornata di Serie A."],
   "12-27":["27 dicembre 1970","L’Inter batte la Juventus 2-0 a San Siro. Mario Corso segna il primo gol e Roberto Boninsegna firma il raddoppio."],
   "12-26":["26 dicembre 1971","A Firenze l’Inter di Giovanni Invernizzi pareggia 0-0 contro la Fiorentina nella 11ª giornata di Serie A. Una partita combattuta, con i nerazzurri ancora in corsa per il vertice."],
   "12-25":["25 dicembre 1927","L’Inter batte il Verona 4-1 nella Divisione Nazionale. Segnano Giuseppe Meazza e Fulvio Bernardini."],
@@ -224,6 +228,7 @@ document.getElementById("saveFormation").onclick=()=>{const name=document.getEle
 const nav=$("navToggle"),links=$("mainLinks");if(nav&&links){nav.onclick=()=>{const open=links.classList.toggle("open");nav.setAttribute("aria-expanded",String(open));nav.textContent=open?"✕ Chiudi":"☰ Menu";};links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");nav.setAttribute("aria-expanded","false");nav.textContent="☰ Menu";}));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&links.classList.contains("open")){links.classList.remove("open");nav.setAttribute("aria-expanded","false");nav.textContent="☰ Menu";nav.focus();}});}
 if($("findClubMap"))$("findClubMap").onclick=()=>{const city=$("clubCity").value.trim();if(!city){$("clubCity").focus();return;}window.open("https://www.google.com/maps/search/"+encodeURIComponent("Inter Club "+city+" Nerazzurra"),"_blank","noopener");};
 const memories={
+"12-29":["29 dicembre 1935","L’Ambrosiana-Inter pareggia 3-3 in trasferta contro il Torino. Giuseppe Meazza segna al 4’ e Giovanni Ferrari al 58’, in una partita ricca di gol valida per la 13ª giornata di Serie A."],
 "12-27":["27 dicembre 1970","L’Inter batte la Juventus 2-0 a San Siro: Mario Corso sblocca il risultato al 10’, Roberto Boninsegna firma il raddoppio al 67’. "],
 "12-26":["26 dicembre 1971","L’Inter pareggia 0-0 in trasferta contro la Fiorentina. La partita si gioca a Firenze nella 11ª giornata di campionato."],
 "3-9":["9 marzo 1908","A Milano nasce il Football Club Internazionale. Da quel giorno comincia la storia nerazzurra."],
@@ -304,4 +309,9 @@ else{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.h
 }catch(e){status.textContent="Errore esportazione: "+(e&&e.message?e.message:"riprova nel browser Chrome");}
 });
 })();
-</script></body></html>
+</script>
+<script>
+/* Menu mobile indipendente dagli altri script */
+(function(){function setup(){var b=document.getElementById('navToggle'),m=document.getElementById('mainLinks');if(!b||!m||b.dataset.menuReady==='1')return;b.dataset.menuReady='1';function close(){m.classList.remove('open');b.setAttribute('aria-expanded','false');b.textContent='☰ Menu'}b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var opened=m.classList.toggle('open');b.setAttribute('aria-expanded',String(opened));b.textContent=opened?'✕ Chiudi':'☰ Menu'});m.addEventListener('click',function(e){if(e.target.closest('a'))close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();})();
+</script>
+</body></html>
