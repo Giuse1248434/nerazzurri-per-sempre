@@ -39,6 +39,18 @@ body[data-page="storia"] [data-page-group]:not([data-page-group="storia"]){displ
 body[data-page="stagione"] [data-page-group]:not([data-page-group="stagione"]){display:none!important}
 body[data-page="fan"] [data-page-group]:not([data-page-group="fan"]){display:none!important}
 body:not([data-page="home"]) .topic-shortcuts{display:none!important}
+
+/* Correzione definitiva navigazione mobile */
+@media(max-width:720px){
+header .wrap{width:calc(100% - 24px)}
+header nav{display:grid!important;grid-template-columns:1fr 1fr;gap:9px;min-height:0;padding:12px 0;align-items:center}
+header nav>.brand{grid-column:1/-1;min-width:0;font-size:12px}
+header nav>#themeToggle,header nav>#navToggle{display:block!important;width:100%;margin:0!important;padding:10px 8px;font-size:13px}
+header nav>.links{display:none!important;position:fixed!important;top:132px!important;left:0!important;right:0!important;width:100%!important;max-height:calc(100dvh - 132px)!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:100!important;flex-direction:column!important;align-items:stretch!important;background:#06152df7!important;padding:14px 18px!important;box-sizing:border-box!important}
+header nav>.links.open{display:flex!important}
+header nav>.links .nav-group{width:100%!important}
+header nav>.links .nav-group>a{white-space:normal!important}
+}
 </style></head>
 <body data-page="home">
 <header><div class="wrap"><nav><a class="brand" href="index.html#home"><span class="crest">I</span> NERAZZURRI PER SEMPRE</a><button class="btn alt" id="themeToggle" type="button" style="margin:0">☀️ Tema chiaro</button><button class="btn alt" id="navToggle" type="button" aria-expanded="false" aria-controls="mainLinks" style="margin:0">☰ Menu</button><div class="links" id="mainLinks"><details class="nav-group"><summary>Club e storia</summary><a href="index.html#club">Club</a><a href="storia.html#storia">Storia</a><a href="storia.html#leggende">Leggende</a><a href="storia.html#archivio-rosa">Archivio rosa storica</a><a href="storia.html#trofei">Trofei</a><a href="storia.html#capitani">Capitani</a><a href="storia.html#mister">Allenatori</a><a href="index.html#accadde-oggi">Accadde oggi</a><a href="storia.html#ritrovi">Inter Club</a></details><details class="nav-group"><summary>Stagione 26/27</summary><a href="stagione.html#rosa">Rosa</a><a href="stagione.html#statistiche-giocatori">Statistiche giocatori</a><a href="stagione.html#calendario">Calendario</a><a href="stagione.html#classifica">Classifiche</a><a href="stagione.html#ultimi-risultati">Risultati</a><a href="stagione.html#mercato">Mercato</a><a href="storia.html#derby">Derby</a><a href="storia.html#museo-maglie">Maglie</a></details><details class="nav-group"><summary>Giochi e Fan Zone</summary><a href="fan.html#quiz">Quiz</a><a href="fan.html#wordle">Indovina</a><a href="fan.html#tifosi">Tifosi</a><a href="fan.html#formazione">11 titolare</a><a href="fan.html#pagelle">Pagelle</a><a href="fan.html#sondaggio">Sondaggio</a><a href="fan.html#tessera">Tessera</a><a href="storia.html#cori">Cori</a><a href="stagione.html#pronostico">Pronostico</a></details><details class="nav-group"><summary>San Siro</summary><a href="storia.html#san-siro">Guida stadio</a></details><details class="nav-group"><summary>News</summary><a href="index.html#news">Ultime notizie</a></details></div></nav></div></header><div class="page-intro wrap"><h1>HOME</h1><p>Giochi, sondaggi e strumenti per i tifosi</p></div>
@@ -133,7 +145,7 @@ body:not([data-page="home"]) .topic-shortcuts{display:none!important}
  };
  const d=new Date(),key=(d.getMonth()+1)+"-"+d.getDate(),entry=memories[key];
  const title=document.getElementById("todayInterTitle"),body=document.getElementById("todayInterText");
- if(title&&body){title.textContent=entry?entry[0]:"La storia nerazzurra del "+d.toLocaleDateString("it-IT",{day:"numeric",month:"long"});body.textContent=entry?entry[1]:"Non abbiamo ancora inserito una ricorrenza verificata per questa data. L’archivio viene aggiornato con nuovi eventi storici.";}
+ if(title&&body){title.textContent=entry?entry[0]:"La storia nerazzurra del "+d.toLocaleDateString("it-IT",{day:"numeric",month:"long"});body.textContent=entry?entry[1]:"Oggi non abbiamo una ricorrenza verificata in archivio. Torna domani per una nuova storia nerazzurra.";}
  const captains=[["Hernst Marktl","1909"],["Virgilio Fossati","1909–1915"],["Ermanno Aebi","1915–1922"],["Leopoldo Conti","1922–1931"],["Giuseppe Meazza","1931–1940"],["Attilio Demaría","1940–1943"],["Aldo Campatelli","1943–1950"],["Attilio Giovannini","1950–1954"],["Gino Armano","1954–1956"],["Giovanni Giacomazzi","1956–1957"],["Giovanni Invernizzi","1957–1958"],["Antonio Angelillo","1958–1961"],["Bruno Bolchi","1961–1962"],["Armando Picchi","1962–1967"],["Mario Corso","1967–1970"],["Sandro Mazzola","1970–1977"],["Giacinto Facchetti","1977–1978"],["Graziano Bini","1978–1985"],["Alessandro Altobelli","1985–1988"],["Giuseppe Baresi","1988–1992"],["Giuseppe Bergomi","1992–1999"],["Ronaldo","1999–2001"],["Javier Zanetti","2001–2014"],["Andrea Ranocchia","2014–2015"],["Mauro Icardi","2015–2019"],["Samir Handanovič","2019–2023"],["Lautaro Martínez","2023–oggi"]];
  const timeline=document.getElementById("captainsTimeline");
  if(timeline)timeline.innerHTML=captains.map((p,i)=>'<div class="event"><b>'+(i+1)+'. '+p[0]+'</b><br><span>'+p[1]+'</span></div>').join("");
