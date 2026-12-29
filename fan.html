@@ -252,10 +252,10 @@ function getNextFixture(){
  const cards=[...document.querySelectorAll("#calendario .grid article.card")];
  const fixtures=cards.map(card=>{
   const title=card.querySelector("h3")?.textContent?.trim();
-  const body=(card.querySelector("p")?.textContent||"").replace(/\\s+/g," ").trim();
-  const m=body.match(/(\\d{1,2})\\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\\s+(\\d{4})/i);
+  const body=(card.querySelector("p")?.textContent||"").replace(/\s+/g," ").trim();
+  const m=body.match(/(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\s+(\d{4})/i);
   if(!title||!m)return null;
-  const tm=body.match(/ore\\s+(\\d{1,2}):(\\d{2})/i);
+  const tm=body.match(/ore\s+(\d{1,2}):(\d{2})/i);
   const date=new Date(Number(m[3]),months[m[2].toLowerCase()],Number(m[1]),tm?Number(tm[1]):12,tm?Number(tm[2]):0);
   return Number.isNaN(date.getTime())?null:{match:title,date};
  }).filter(x=>x&&x.date>=today).sort((a,b)=>a.date-b.date);
