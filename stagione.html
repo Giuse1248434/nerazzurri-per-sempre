@@ -454,6 +454,7 @@ const statsSearch=document.getElementById("playerStatsSearch");if(statsSearch)st
 })();
 </script>
 
+<script>(function(){function setupMenu(){var b=document.getElementById('navToggle'),m=document.getElementById('mainLinks');if(!b||!m||b.dataset.menuReady==='1')return;b.dataset.menuReady='1';function close(){m.classList.remove('open');b.setAttribute('aria-expanded','false');b.textContent='☰ Menu'}b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var opened=m.classList.toggle('open');b.setAttribute('aria-expanded',String(opened));b.textContent=opened?'✕ Chiudi':'☰ Menu'});m.addEventListener('click',function(e){if(e.target.closest('a'))close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupMenu);else setupMenu()})();</script>
 </body></html>
 <style>
 /* Contrasto finale: voci del sottomenu leggibili nel tema chiaro */
